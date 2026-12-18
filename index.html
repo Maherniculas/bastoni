@@ -89,6 +89,8 @@ button:active{transform:scale(.96)}
 .stepper .val{flex:1;height:40px;border-radius:11px;font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--muted)}
 .stepper .val.set{color:var(--ink);background:var(--c)}
 .stepper.disabled{opacity:.3;pointer-events:none}
+.stepper .val.auto{background:transparent;color:var(--c);outline:2px dashed var(--c);outline-offset:-2px}
+.autonote{min-height:16px;text-align:center;font-size:11px;font-weight:800;color:var(--c);opacity:.85;margin-top:3px}
 .zrow{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px}
 .zbtn{height:36px;border-radius:11px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap}
 .zbtn.on{background:var(--c);color:var(--ink);border-color:transparent}
@@ -369,6 +371,7 @@ function buildEntry(){
       <h3 id="col${t}"></h3>
       ${stepper("bid","الطلب")}
       ${stepper("tricks","الإنجاز")}
+      <div class="autonote" id="autoN${t}"></div>
       <div class="lbl">الأصفار</div>
       <div class="zrow"><button class="zbtn" id="nilB${t}" data-t="${t}" data-a="zero" data-f="nil"></button><button class="zbtn" id="nilSB${t}" data-t="${t}" data-a="status" data-f="nil"></button></div>
       <div class="zrow"><button class="zbtn" id="exB${t}" data-t="${t}" data-a="zero" data-f="ex"></button><button class="zbtn" id="exSB${t}" data-t="${t}" data-a="status" data-f="ex"></button></div>
@@ -446,9 +449,13 @@ function renderInputs(){
     for (const f of ["bid","tricks"]){
       const el = $(f+"V"+t);
       el.textContent = (f === "bid" && dz) ? "صفرين" : (I[f] === "" ? "—" : I[f]);
-      el.classList.toggle("set", I[f] !== "");
+      const isAuto = f === "tricks" && autoFilled[t] && I[f] !== "";
+      el.classList.toggle("set", I[f] !== "" && !isAuto);
+      el.classList.toggle("auto", isAuto);
       if (f === "bid") el.style.fontSize = dz ? "15px" : "";
     }
+    const o = t === 1 ? 2 : 1;
+    $("autoN"+t).innerHTML = (autoFilled[t] && I.tricks !== "" && inputs[o].tricks !== "") ? 'تلقائي: <bdi dir="ltr">13 − ' + inputs[o].tricks + '</bdi>' : "";
     for (const f of ["nil","ex"]){
       const zb = $(f+"B"+t), sb = $(f+"SB"+t);
       zb.textContent = ZNAME[I[f]];
