@@ -206,9 +206,9 @@ body:not(.g-t41) #entryF, body:not(.g-t41) #helpF{display:none}
 /* طرنيب 41 */
 .gpick{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
 body:not(.g-trix) #entryX, body:not(.g-trix) #helpX{display:none}
-.mpick{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 2px}
+.mpick{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 2px}
 .mpick.show{display:grid}
-.mpick button{height:38px;border-radius:12px;background:#0c1a17;border:1px solid var(--line);font-weight:800;font-size:14px}
+.mpick button{height:40px;border-radius:12px;background:#0c1a17;border:1px solid var(--line);font-weight:800;font-size:12px;line-height:1.2;padding:0 3px}
 .mpick button.on{background:#18302a;border-color:var(--gold);color:var(--gold)}
 /* تريكس */
 .colX{border-radius:18px;padding:10px 8px;background:var(--glass);border:1px solid var(--line);border-top:3px solid var(--gold)}
@@ -239,6 +239,9 @@ body.g-trix .team .name{display:none}
 body.g-trix .team{padding-top:24px}
 body.g-trix .team .crown{top:3px;inset-inline-start:50%;transform:translateX(50%)}
 body.g-trix.ind .team .crown{display:none}
+.sale{margin:0 0 10px;padding:8px;border-radius:14px;border:1px dashed rgba(245,196,81,.35)}
+.sale .xlbl{margin-top:0}
+.namerbar{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
 .ttot{font-size:12px;font-weight:800;color:var(--muted);margin-top:2px}
 table.histx{width:100%;border-collapse:collapse;font-size:13px}
 table.histx th{color:var(--muted);font-size:11px;padding:5px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60px}
@@ -342,7 +345,7 @@ tr.ignored td{opacity:.4}
     <button type="button" data-g="t41"><span class="ic">♦</span>طرنيب 41</button>
     <button type="button" data-g="trix"><span class="ic">♣</span>تريكس</button>
   </div>
-  <div class="mpick" id="mpick"><button type="button" data-m="ind">فردي</button><button type="button" data-m="team">شراكة</button></div>
+  <div class="mpick" id="mpick"><button type="button" data-m="ind">فردي · ممالك</button><button type="button" data-m="low">فردي · الأقل بيسمّي</button><button type="button" data-m="team">شراكة</button></div>
   <div style="display:none"><input id="startName1"><input id="startName2"></div>
   <div id="startPlayers"></div>
   <button class="btn gold" id="startBtn">يلا نبدأ</button>
@@ -411,6 +414,7 @@ tr.ignored td{opacity:.4}
     <b>الديناري:</b> −10 لكل ورقة ديناري.<br>
     <b>اللطوش:</b> −15 لكل أكلة.<br>
     <b>تريكس:</b> الأول +200، التاني +150، التالت +100، الرابع +50.<br><br>
+    <b>فردي · الأقل بيسمّي:</b> ما في ممالك. بكل جولة اللي نتيجته الأقل بيسمّي اللعبة، وفيه يبيع التسمية للاعب تاني (إلا المتصدّر) بسعر بيتفقوا عليه: البايع بياخد السعر والمشتري بينخصم منه وبيسمّي. كل لعبة إلها 4 مرات، يعني 20 لعبة بالمجموع.<br><br>
     إذا حدا أكل الشايب أو البنت المدبّلة تبعه بإيده، بينخصم منه الضعف وما حدا بياخد شي.
   </div>
   <div class="help" id="helpF">
@@ -464,7 +468,7 @@ let inputs, autoFilled, view, editIdx = null;
 function blankInputs(){
   if (GAME === "t61"){ inputs = { bidder:0, bid:"", tricks:"" }; autoFilled = { 1:false, 2:false }; return; }
   if (GAME === "t41"){ inputs = { bids:["","","",""], tricks:["","","",""], auto:-1 }; autoFilled = { 1:false, 2:false }; return; }
-  if (GAME === "trix"){ inputs = { c:"", king:{ taker:-1, dbl:-1 }, queens:[0,1,2,3].map(() => ({ taker:-1, dbl:-1 })), dia:["","","",""], lt:["","","",""], auto:-1, order:[] }; autoFilled = { 1:false, 2:false }; return; }
+  if (GAME === "trix"){ inputs = { namer:-1, buyer:-1, price:"", c:"", king:{ taker:-1, dbl:-1 }, queens:[0,1,2,3].map(() => ({ taker:-1, dbl:-1 })), dia:["","","",""], lt:["","","",""], auto:-1, order:[] }; autoFilled = { 1:false, 2:false }; return; }
   const b = () => ({ bid:"", tricks:"", nil:"none", nilS:"", ex:"none", exS:"" });
   inputs = { 1:b(), 2:b() }; autoFilled = { 1:false, 2:false };
 }
@@ -567,10 +571,23 @@ function scoreX(r){
   else if (r.c === "dia") r.dia.forEach((n, i) => d[i] -= 10 * n);
   else if (r.c === "lt") r.lt.forEach((n, i) => d[i] -= 15 * n);
   else if (r.c === "trix") r.order.forEach((seat, k) => d[seat] += TRIX_PTS[k]);
+  if (r.buyer >= 0 && r.price > 0){ d[r.namer] += r.price; d[r.buyer] -= r.price; }
   return d;
 }
+const isLow = () => GAME === "trix" && state.mode === "low";
 const kOwner = idx => (state.firstDealer + Math.floor(idx / 5)) % 4;
+function scoresBefore(idx){ const p = [0,0,0,0]; for (let i = 0; i < idx; i++){ const d = scoreX(state.rounds[i]); for (let k = 0; k < 4; k++) p[k] += d[k]; } return p; }
+function lowSeats(idx){ const p = scoresBefore(idx), m = Math.min(...p); return [0,1,2,3].filter(i => p[i] === m); }
+function topSeats(idx){ const p = scoresBefore(idx), m = Math.max(...p); return p.every(v => v === m) ? [] : [0,1,2,3].filter(i => p[i] === m); }
+function countUsed(c, exclude){ return state.rounds.filter((r, i) => i !== exclude && r.c === c).length; }
+function curNamer(idx){
+  const low = lowSeats(idx);
+  if (low.includes(inputs.namer)) return inputs.namer;
+  if (idx === 0 && low.includes(state.firstDealer)) return state.firstDealer;
+  return low[0];
+}
 function usedInKingdom(idx, exclude){
+  if (isLow()) return CONTRACTS.filter(c => countUsed(c.id, exclude) >= 4).map(c => c.id);
   const start = Math.floor(idx / 5) * 5, used = [];
   for (let i = start; i < Math.min(start + 5, state.rounds.length); i++) if (i !== exclude) used.push(state.rounds[i].c);
   return used;
@@ -769,12 +786,15 @@ function renderInputsF(){
 }
 
 function buildEntryX(){
-  $("entryX").innerHTML = `<div class="colX"><div class="kbar" id="Xk"></div><div class="cpick" id="Xc"></div><div id="Xbody"></div><div class="xprev" id="Xprev"></div></div>`;
+  $("entryX").innerHTML = `<div class="colX"><div class="kbar" id="Xk"></div><div id="Xsale"></div><div class="cpick" id="Xc"></div><div id="Xbody"></div><div class="xprev" id="Xprev"></div></div>`;
   $("entryX").addEventListener("click", e => {
     const b = e.target.closest("[data-x]");
     if (!b) return;
     const a = b.dataset.x, v = b.dataset.v !== undefined ? +b.dataset.v : null, I = inputs;
     if (a === "c"){ if (!b.classList.contains("used")){ I.c = b.dataset.v; } }
+    else if (a === "nm") I.namer = v;
+    else if (a === "by"){ I.buyer = I.buyer === v ? -1 : v; if (I.buyer >= 0 && I.price === "") I.price = "50"; }
+    else if (a === "pr"){ const st = b.dataset.s; if (st === "pad"){ openPadPrice(); return; } let n = (Number(I.price)||0) + (st === "+1" ? 10 : -10); I.price = n <= 0 ? "" : String(Math.min(n, 500)); }
     else if (a === "kt") I.king.taker = I.king.taker === v ? -1 : v;
     else if (a === "kd") I.king.dbl = I.king.dbl === v ? -1 : v;
     else if (a === "qt"){ const q = I.queens[+b.dataset.q]; q.taker = q.taker === v ? -1 : v; }
@@ -794,6 +814,16 @@ function buildEntryX(){
     }
     renderInputs();
   });
+}
+function openPadPrice(){
+  padTarget = { P:true };
+  $("padTitle").textContent = "سعر التسمية";
+  $("padSheet").className = "sheet";
+  let h = "";
+  for (let n = 10; n <= 140; n += 10) h += `<button data-n="${n}" class="${inputs.price === String(n) ? "on" : ""}">${n}</button>`;
+  h += `<button data-n="" class="clear">مسح</button>`;
+  $("pad").innerHTML = h;
+  openModal("padModal");
 }
 function setX(f, i, v){
   const I = inputs; I[f][i] = v;
@@ -817,11 +847,26 @@ function openPadX(f, i){
 function renderInputsX(){
   const I = inputs, idx = editIdx !== null ? editIdx : state.rounds.length;
   if (idx >= 20 && editIdx === null){
-    $("Xk").textContent = "خلصت الممالك الأربعة"; $("Xc").innerHTML = ""; $("Xbody").innerHTML = ""; $("Xprev").innerHTML = ""; return;
+    $("Xk").textContent = "خلصت الـ20 لعبة"; $("Xc").innerHTML = ""; $("Xsale").innerHTML = ""; $("Xbody").innerHTML = ""; $("Xprev").innerHTML = ""; return;
   }
   const owner = kOwner(idx), used = usedInKingdom(idx, editIdx !== null ? editIdx : -1);
+  let saleHtml = "";
+  if (isLow()){
+    const low = lowSeats(idx), nm = curNamer(idx); I.namer = nm;
+    const top = topSeats(idx);
+    if (I.buyer === nm || top.includes(I.buyer)) I.buyer = -1;
+    const namerBtns = low.length > 1 ? `<div class="pbtns" style="margin-top:6px">${[0,1,2,3].map(i => `<button class="${i === nm ? "on" : ""}" data-x="nm" data-v="${i}" ${low.includes(i) ? "" : "disabled style=\"opacity:.25\""}>${esc(pname(i))}</button>`).join("")}</div>` : "";
+    $("Xk").innerHTML = `🔻 بيسمّي: ${esc(pname(I.buyer >= 0 ? I.buyer : nm))}` + (I.buyer >= 0 ? ` <span style="font-size:12px;color:var(--muted)">(اشترى من ${esc(pname(nm))})</span>` : ` <span style="font-size:12px;color:var(--muted)">(أقل نتيجة)</span>`) + ` · لعبة ${idx+1} من 20` + namerBtns;
+    saleHtml = `<div class="sale"><div class="xlbl">💰 بيع التسمية (اختياري) · مين اشترى؟</div>
+      <div class="pbtns">${[0,1,2,3].map(i => { const no = i === nm || top.includes(i);
+        return `<button class="${I.buyer === i ? "on" : ""}" data-x="by" data-v="${i}" ${no ? "disabled style=\"opacity:.25\"" : ""}>${esc(pname(i))}</button>`; }).join("")}</div>
+      ${I.buyer >= 0 ? `<div class="xlbl">بكم؟</div><div class="stepper" style="max-width:220px;margin:auto">
+        <button class="pm" data-x="pr" data-s="+1">+</button><button class="val ${I.price ? "set" : ""}" data-x="pr" data-s="pad">${I.price || "—"}</button><button class="pm" data-x="pr" data-s="-1">−</button></div>` : ""}</div>`;
+  } else
   $("Xk").textContent = "👑 مملكة " + pname(owner) + " · لعبة " + (idx % 5 + 1) + " من 5";
-  $("Xc").innerHTML = CONTRACTS.map(c => `<button data-x="c" data-v="${c.id}" class="${I.c === c.id ? "on" : ""} ${used.includes(c.id) ? "used" : ""}"><b dir="ltr">${c.icon}</b>${c.name}</button>`).join("");
+  $("Xc").innerHTML = CONTRACTS.map(c => { const left = isLow() ? 4 - countUsed(c.id, editIdx !== null ? editIdx : -1) : null;
+    return `<button data-x="c" data-v="${c.id}" class="${I.c === c.id ? "on" : ""} ${used.includes(c.id) ? "used" : ""}"><b dir="ltr">${c.icon}</b>${c.name}${left !== null ? ` <span style="opacity:.7">(${left})</span>` : ""}</button>`; }).join("");
+  $("Xsale").innerHTML = saleHtml;
   const pb = (a, sel, extra = "", cls = "") => `<div class="pbtns">${[0,1,2,3].map(i => `<button class="${cls} ${sel === i ? "on" : ""}" data-x="${a}" data-v="${i}" ${extra}>${esc(pname(i))}</button>`).join("")}</div>`;
   const stepRows = f => [0,1,2,3].map(i => { const v = I[f][i], auto = i === I.auto && v !== "";
     return `<div class="xrow"><div class="pn">${esc(pname(i))}</div><div class="stepper">
@@ -856,13 +901,15 @@ function sumLine(f){
 }
 function recordX(){
   const I = inputs, idx = editIdx !== null ? editIdx : state.rounds.length;
+  if (isLow()){ const nm = curNamer(idx); return { c:I.c, owner: I.buyer >= 0 ? I.buyer : nm, namer:nm, buyer:I.buyer, price: I.buyer >= 0 ? Number(I.price)||0 : 0, king:{ ...I.king }, queens:I.queens.map(q => ({ ...q })), dia:I.dia.map(Number), lt:I.lt.map(Number), order:I.order.slice() }; }
   return { c:I.c, owner:kOwner(idx), king:{ ...I.king }, queens:I.queens.map(q => ({ ...q })), dia:I.dia.map(Number), lt:I.lt.map(Number), order:I.order.slice() };
 }
 function validX(){
   const I = inputs, idx = editIdx !== null ? editIdx : state.rounds.length;
   if (idx >= 20) return "خلصت الـ20 لعبة. ابدأ لعبة جديدة";
   if (!I.c) return "اختار اللعبة";
-  if (usedInKingdom(idx, editIdx !== null ? editIdx : -1).includes(I.c)) return "هاللعبة انلعبت بهالمملكة";
+  if (usedInKingdom(idx, editIdx !== null ? editIdx : -1).includes(I.c)) return isLow() ? "هاللعبة خلصت مراتها الأربعة" : "هاللعبة انلعبت بهالمملكة";
+  if (isLow() && I.buyer >= 0 && !(Number(I.price) > 0)) return "اختار سعر التسمية";
   if (I.c === "king" && I.king.taker < 0) return "اختار مين أكل الشايب";
   if (I.c === "queens" && I.queens.some(q => q.taker < 0)) return "اختار مين أكل كل بنت";
   if (I.c === "dia" || I.c === "lt"){ if (I[I.c].some(v => v === "")) return "عبّي كل اللاعبين"; const sum = I[I.c].reduce((a, v) => a + Number(v), 0); if (sum !== 13) return "المجموع لازم يكون 13 (هلأ " + sum + ")"; }
@@ -924,6 +971,7 @@ $("pad") && $("pad").addEventListener("click", e => {
   if (padTarget.T) inputs[padTarget.f] = b.dataset.n;
   else if (padTarget.F) setF(padTarget.i, padTarget.f, b.dataset.n);
   else if (padTarget.X) setX(padTarget.f, padTarget.i, b.dataset.n);
+  else if (padTarget.P) inputs.price = b.dataset.n;
   else setVal(padTarget.t, padTarget.f, b.dataset.n);
   closeModal("padModal"); renderInputs();
 });
@@ -1006,6 +1054,9 @@ function render(){
   if (editIdx !== null) $("editTxt").textContent = "✏️ عم تعدّل الجولة " + (editIdx+1);
   $("calcBtn").textContent = editIdx !== null ? "حفظ تعديل الجولة " + (editIdx+1) : "احسب الجولة";
   for (const t of [1,2]) $("team"+t).classList.toggle("champ", !!view.result && view.result.team === t);
+  if (isLow() && !view.result && editIdx === null){
+    $("roundPill").textContent = "لعبة " + Math.min(20, state.rounds.length + 1) + "/20";
+  } else
   if (GAME === "trix" && !view.result && editIdx === null){
     $("roundPill").textContent = "مملكة " + (Math.min(3, Math.floor(state.rounds.length / 5)) + 1) + " · " + Math.min(20, state.rounds.length + 1) + "/20";
   } else
@@ -1047,6 +1098,8 @@ function renderDealer(){
   for (const t of [1,2]) $("deal"+t).innerHTML = "";
   if (GAME === "trix"){
     if (view.result || state.rounds.length >= 20) return;
+    if (isLow()){ const nm = lowSeats(state.rounds.length).length === 1 ? lowSeats(state.rounds.length)[0] : null;
+      if (nm !== null) $("deal"+teamOfSeat(nm)).innerHTML = `<span>🔻 ${esc(pname(nm))} بيسمّي</span>`; return; }
     const o = kOwner(state.rounds.length);
     $("deal"+teamOfSeat(o)).innerHTML = `<span>👑 مملكة ${esc(pname(o))}</span>`;
     return;
@@ -1256,13 +1309,14 @@ function calculateRound(){
   else {
     chime(false);
     if (view.overtime && !wasOT) toast(GAME === "t41" ? "الفريقين وصلوا مع بعض: اللعبة صارت لـ " + view.target : "تعادل بالنقاط والباغز: جولة إضافية");
+    else if (isLow()) toast(state.rounds.length < 20 ? "✓ هلأ بيسمّي " + lowSeats(state.rounds.length).map(pname).join(" أو ") : "تم ✓");
     else if (GAME === "trix") toast(state.rounds.length % 5 === 0 && state.rounds.length < 20 ? "✓ خلصت المملكة · هلأ مملكة " + pname(kOwner(state.rounds.length)) : "تم تسجيل اللعبة ✓");
     else toast(hasPlayers() ? "✓ التوزيع هلأ على " + state.players[dealerSeat()] + " (" + nameOf(teamOfSeat(dealerSeat())) + ")" : "تم تسجيل الجولة ✓");
   }
 }
 function loadRecord(r){
   blankInputs();
-  if (GAME === "trix"){ inputs.c = r.c; inputs.king = { ...r.king }; inputs.queens = r.queens.map(q => ({ ...q })); inputs.dia = r.dia.map(String); inputs.lt = r.lt.map(String); inputs.order = r.order.slice(); inputs.auto = -1; return; }
+  if (GAME === "trix"){ inputs.namer = r.namer !== undefined ? r.namer : -1; inputs.buyer = r.buyer !== undefined ? r.buyer : -1; inputs.price = r.price ? String(r.price) : ""; inputs.c = r.c; inputs.king = { ...r.king }; inputs.queens = r.queens.map(q => ({ ...q })); inputs.dia = r.dia.map(String); inputs.lt = r.lt.map(String); inputs.order = r.order.slice(); inputs.auto = -1; return; }
   if (GAME === "t41"){ inputs.bids = r.bids.map(String); inputs.tricks = r.tricks.map(String); inputs.auto = -1; return; }
   if (GAME === "t61"){ inputs.bidder = r.bidder; inputs.bid = String(r.bid); inputs.tricks = String(r.tricks); return; }
   for (const t of [1,2]){
@@ -1304,8 +1358,8 @@ function showHistoryX(){
   const v = evaluate(state.rounds);
   let h = `<h3>سجل اللعبة</h3><table class="histx"><tr><th>#</th><th>اللعبة</th>${[0,1,2,3].map(i => `<th>${esc(pname(i))}</th>`).join("")}</tr>`;
   v.rows.forEach((row, i) => {
-    if (i % 5 === 0) h += `<tr><td colspan="6" style="color:var(--gold);text-align:center;font-size:12px;font-weight:800">👑 مملكة ${esc(pname(row.r.owner))}</td></tr>`;
-    h += `<tr><td class="n">${i+1}<br><button class="hedit" data-i="${i}">✏️</button></td><td style="font-size:12px;font-weight:800">${cName(row.r.c)}</td>` +
+    if (!isLow() && i % 5 === 0) h += `<tr><td colspan="6" style="color:var(--gold);text-align:center;font-size:12px;font-weight:800">👑 مملكة ${esc(pname(row.r.owner))}</td></tr>`;
+    h += `<tr><td class="n">${i+1}<br><button class="hedit" data-i="${i}">✏️</button></td><td style="font-size:12px;font-weight:800">${cName(row.r.c)}${isLow() ? `<span class="tag">${esc(pname(row.r.owner))}${row.r.buyer >= 0 ? " · شرى بـ" + row.r.price : ""}</span>` : ""}</td>` +
       [0,1,2,3].map(k => { const d = row.d[k]; return `<td><span dir="ltr" class="${d>0?"pos":d<0?"neg":""}">${d ? (d>0?"+":"") + d : "·"}</span><span class="tag" dir="ltr">${row.p[k]}</span></td>`; }).join("") + `</tr>`;
   });
   if (state.mode === "team") h += `<tr><td colspan="6" style="font-weight:900">${esc(state.name1)} ${v.t1} · ${esc(state.name2)} ${v.t2}</td></tr>`;
