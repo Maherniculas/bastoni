@@ -808,7 +808,7 @@ function buildEntryX(){
     if (a === "c"){ if (!b.classList.contains("used")){ I.c = b.dataset.v; } }
     else if (a === "nm") I.namer = v;
     else if (a === "by"){ I.buyer = I.buyer === v ? -1 : v; if (I.buyer >= 0 && I.price === "") I.price = "50"; }
-    else if (a === "pr"){ const st = b.dataset.s; if (st === "pad"){ openPadPrice(); return; } let n = (Number(I.price)||0) + (st === "+1" ? 10 : -10); I.price = n <= 0 ? "" : String(Math.min(n, 500)); }
+    else if (a === "pr"){ const st = b.dataset.s; if (st === "pad"){ openPadPrice(); return; } let n = (Number(I.price)||0) + (st === "+1" ? 5 : -5); I.price = n <= 0 ? "" : String(Math.min(n, 500)); }
     else if (a === "kt") I.king.taker = I.king.taker === v ? -1 : v;
     else if (a === "kd") I.king.dbl = I.king.dbl === v ? -1 : v;
     else if (a === "qt"){ const q = I.queens[+b.dataset.q]; q.taker = q.taker === v ? -1 : v; }
@@ -834,7 +834,7 @@ function openPadPrice(){
   $("padTitle").textContent = "سعر التسمية";
   $("padSheet").className = "sheet";
   let h = "";
-  for (let n = 10; n <= 140; n += 10) h += `<button data-n="${n}" class="${inputs.price === String(n) ? "on" : ""}">${n}</button>`;
+  for (let n = 5; n <= 150; n += 5) h += `<button data-n="${n}" class="${inputs.price === String(n) ? "on" : ""}">${n}</button>`;
   h += `<button data-n="" class="clear">مسح</button>`;
   $("pad").innerHTML = h;
   openModal("padModal");
