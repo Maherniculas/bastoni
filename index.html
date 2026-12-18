@@ -365,6 +365,7 @@ tr.ignored td{opacity:.4}
   <button class="btn" id="mSound">🎵 نغمة الفوز</button>
   <button class="btn" id="mPlayers">🃏 اللاعبين والتوزيع</button>
   <button class="btn" id="mSwitch">🔀 تبديل اللعبة</button>
+  <button class="btn red" id="mNew">🔄 لعبة جديدة</button>
 </div></div>
 <div class="modal" id="gameModal"><div class="sheet"><div class="grab"></div>
   <h3>🔀 اختار اللعبة</h3>
@@ -373,7 +374,6 @@ tr.ignored td{opacity:.4}
   <button class="btn" data-sw="t41">♦ طرنيب 41</button>
   <button class="btn" data-sw="trix">♣ تريكس</button>
   <div class="tag" style="text-align:center;margin-top:10px">كل لعبة نتيجتها محفوظة لحالها</div>
-  <button class="btn red" id="mNew">🔄 لعبة جديدة</button>
 </div></div>
 
 <!-- اللاعبين -->
@@ -1475,7 +1475,7 @@ document.querySelectorAll("#mpick button").forEach(b => b.onclick = () => setPic
 document.querySelectorAll("#gpick button").forEach(b => b.onclick = () => setPickGame(b.dataset.g));
 $("mSwitch").onclick = () => {
   closeModal("menuModal");
-  document.querySelectorAll("[data-sw]").forEach(b => b.classList.toggle("gold", b.dataset.sw === GAME));
+  document.querySelectorAll("[data-sw]").forEach(b => { const g = b.dataset.sw; b.classList.toggle("gold", g === GAME); b.textContent = GAMES[g].suit + " " + GAMES[g].name + (g === GAME ? " · الحالية" : ""); });
   openModal("gameModal");
 };
 document.querySelectorAll("[data-sw]").forEach(b => b.onclick = () => { if (b.dataset.sw === GAME) closeModal("gameModal"); else switchGame(b.dataset.sw); });
