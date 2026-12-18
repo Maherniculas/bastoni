@@ -414,7 +414,7 @@ tr.ignored td{opacity:.4}
     <b>الديناري:</b> −10 لكل ورقة ديناري.<br>
     <b>اللطوش:</b> −15 لكل أكلة.<br>
     <b>تريكس:</b> الأول +200، التاني +150، التالت +100، الرابع +50.<br><br>
-    <b>فردي · الأقل بيسمّي:</b> ما في ممالك. بكل جولة اللي نتيجته الأقل بيسمّي اللعبة، وفيه يبيع التسمية للاعب تاني (إلا المتصدّر) بسعر بيتفقوا عليه: البايع بياخد السعر والمشتري بينخصم منه وبيسمّي. كل لعبة إلها 4 مرات، يعني 20 لعبة بالمجموع.<br><br>
+    <b>فردي · الأقل بيسمّي:</b> ما في ممالك. بكل جولة اللي نتيجته الأقل بيسمّي اللعبة، وفيه يبيع التسمية للاعب تاني (إلا المتصدّر؛ وإذا تعادل كذا واحد بالأول، الممنوع هو اللي كان أول قبلهم) بسعر بيتفقوا عليه: البايع بياخد السعر والمشتري بينخصم منه وبيسمّي. كل لعبة إلها 4 مرات، يعني 20 لعبة بالمجموع.<br><br>
     إذا حدا أكل الشايب أو البنت المدبّلة تبعه بإيده، بينخصم منه الضعف وما حدا بياخد شي.
   </div>
   <div class="help" id="helpF">
@@ -578,7 +578,21 @@ const isLow = () => GAME === "trix" && state.mode === "low";
 const kOwner = idx => (state.firstDealer + Math.floor(idx / 5)) % 4;
 function scoresBefore(idx){ const p = [0,0,0,0]; for (let i = 0; i < idx; i++){ const d = scoreX(state.rounds[i]); for (let k = 0; k < 4; k++) p[k] += d[k]; } return p; }
 function lowSeats(idx){ const p = scoresBefore(idx), m = Math.min(...p); return [0,1,2,3].filter(i => p[i] === m); }
-function topSeats(idx){ const p = scoresBefore(idx), m = Math.max(...p); return p.every(v => v === m) ? [] : [0,1,2,3].filter(i => p[i] === m); }
+// المتصدّر الممنوع من الشراء: إذا تعادل أكثر من واحد بالمركز الأول، الممنوع هو اللي كان أول قبلهم
+function topSeats(idx){
+  const p = [0,0,0,0]; let leader = null;
+  for (let i = 0; i < idx; i++){
+    const prev = p.slice(), d = scoreX(state.rounds[i]);
+    for (let k = 0; k < 4; k++) p[k] += d[k];
+    const m = Math.max(...p), tied = [0,1,2,3].filter(k => p[k] === m);
+    if (tied.length === 1) leader = tied[0];
+    else if (!tied.includes(leader)){
+      const pm = Math.max(...tied.map(k => prev[k])), best = tied.filter(k => prev[k] === pm);
+      leader = best.length === 1 ? best[0] : null;
+    }
+  }
+  return leader === null ? [] : [leader];
+}
 function countUsed(c, exclude){ return state.rounds.filter((r, i) => i !== exclude && r.c === c).length; }
 function curNamer(idx){
   const low = lowSeats(idx);
