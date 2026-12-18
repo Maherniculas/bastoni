@@ -141,7 +141,7 @@ button:active{transform:scale(.96)}
 .modal.show{display:flex;animation:fade .2s}
 .sheet{width:100%;max-width:480px;max-height:88vh;overflow:auto;background:linear-gradient(180deg,#11221e,#0a1513);
   border:1px solid var(--line);border-radius:26px 26px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:up .22s ease}
-.modal.center .sheet{border-radius:26px;padding:24px 18px}
+.modal.center .sheet{border-radius:26px;padding:18px 16px}
 .sheet h2,.sheet h3{margin:0 0 12px;text-align:center}
 .grab{width:42px;height:5px;border-radius:9px;background:rgba(255,255,255,.18);margin:-6px auto 14px}
 @keyframes fade{from{opacity:0}}
@@ -171,18 +171,18 @@ th.c1{color:var(--t1)} th.c2{color:var(--t2)}
 .dealer{margin-top:4px;font-size:13px;font-weight:900;color:var(--ink);display:flex;justify-content:center}
 .dealer span{background:var(--c);border-radius:999px;padding:1px 12px;box-shadow:0 0 14px var(--soft);animation:dpop .4s ease}
 @keyframes dpop{from{transform:scale(.6);opacity:0}}
-.pl-title{font-size:13px;font-weight:800;color:var(--muted);text-align:center;margin:16px 0 0}
+.pl-title{font-size:13px;font-weight:800;color:var(--muted);text-align:center;margin:12px 0 0}
 .pl-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pl-grid .field-in{height:46px;font-size:15px;margin-top:8px}
-.pl-num{font-size:11px;color:var(--muted);font-weight:800;text-align:center;margin-top:6px}
+.pl-grid .field-in{height:44px;font-size:15px;margin-top:4px}
+.pl-num{font-size:11px;color:var(--muted);font-weight:800;text-align:center;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dealpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.dealpick button{height:42px;border-radius:12px;background:#0c1a17;border:1px solid var(--line);font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.dealpick button{height:38px;border-radius:12px;background:#0c1a17;border:1px solid var(--line);font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
 .dealpick button.t1.on{background:var(--t1);color:var(--t1-ink);border-color:transparent}
 .dealpick button.t2.on{background:var(--t2);color:var(--t2-ink);border-color:transparent}
 
 /* اختيار اللعبة */
 .gpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
-.gpick button{height:58px;border-radius:16px;background:#0c1a17;border:1px solid var(--line);font-weight:900;font-size:17px}
+.gpick button{height:50px;border-radius:16px;background:#0c1a17;border:1px solid var(--line);font-weight:900;font-size:17px}
 .gpick button .ic{font-size:20px;margin-inline-end:6px}
 .gpick button.on{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#2a1b00;border-color:transparent}
 /* طرنيب 61 */
@@ -275,8 +275,7 @@ tr.ignored td{opacity:.4}
 
 <!-- بداية -->
 <div class="modal center" id="startModal"><div class="sheet">
-  <div style="text-align:center;font-size:40px;margin-bottom:4px">♠♥♦♣</div>
-  <h2>لعبة جديدة</h2>
+  <h2 style="margin-bottom:10px">♠ لعبة جديدة ♥</h2>
   <div class="gpick" id="gpick">
     <button type="button" data-g="bastoni"><span class="ic">♠</span>بستوني</button>
     <button type="button" data-g="t61"><span class="ic">♥</span>طرنيب 61</button>
@@ -682,7 +681,7 @@ function playersBlock(box, title, pickLabel, seatNow){
   let h = `<div class="pl-title">${title}</div><div class="pl-grid">`;
   for (let i = 0; i < 4; i++){
     const t = teamOfSeat(i);
-    h += `<div><div class="pl-num">${i+1} · ${t===1?"الفريق الأول":"الفريق الثاني"}${i<2?" (اسم الفريق)":""}</div><input class="field-in in-t${t}" data-seat="${i}" maxlength="14" autocomplete="off" placeholder="اللاعب ${i+1}" value="${esc(state.players[i]||"")}"></div>`;
+    h += `<div><div class="pl-num">${i+1} · ${t===1?"الفريق الأول":"الفريق الثاني"}${i<2?" ⭐":""}</div><input class="field-in in-t${t}" data-seat="${i}" maxlength="14" autocomplete="off" placeholder="اللاعب ${i+1}" value="${esc(state.players[i]||"")}"></div>`;
   }
   h += `</div><div class="pl-title">${pickLabel}</div><div class="dealpick"></div>`;
   box.innerHTML = h;
@@ -982,7 +981,7 @@ function newGame(){
     state.rounds = []; state.started = false; editIdx = null; save(); hideWin(); blankInputs(); render();
     $("startName1").value = state.name1 === "الفريق 1" ? "" : state.name1;
     $("startName2").value = state.name2 === "الفريق 2" ? "" : state.name2;
-    playersBlock($("startPlayers"), "اللاعبين بالترتيب حول الطاولة", "مين بيوزّع أول؟", 0);
+    playersBlock($("startPlayers"), "اللاعبين بالترتيب حول الطاولة · ⭐ اسم الفريق", "مين بيوزّع أول؟", 0);
     setPickGame(GAME);
     openModal("startModal");
   };
@@ -1000,7 +999,7 @@ function switchGame(){
   if (!state.started){
     $("startName1").value = state.name1 === "الفريق 1" ? "" : state.name1;
     $("startName2").value = state.name2 === "الفريق 2" ? "" : state.name2;
-    playersBlock($("startPlayers"), "اللاعبين بالترتيب حول الطاولة", "مين بيوزّع أول؟", 0);
+    playersBlock($("startPlayers"), "اللاعبين بالترتيب حول الطاولة · ⭐ اسم الفريق", "مين بيوزّع أول؟", 0);
     setPickGame(GAME); openModal("startModal");
   }
 }
@@ -1019,7 +1018,7 @@ $("mHelp").onclick = () => { closeModal("menuModal"); openModal("helpModal"); };
 $("mNew").onclick = () => { closeModal("menuModal"); newGame(); };
 $("mPlayers").onclick = () => {
   closeModal("menuModal");
-  playersBlock($("midPlayers"), "اللاعبين بالترتيب حول الطاولة", "مين عم يوزّع هالجولة؟", hasPlayers() ? dealerSeat() : 0);
+  playersBlock($("midPlayers"), "اللاعبين بالترتيب حول الطاولة · ⭐ اسم الفريق", "مين عم يوزّع هالجولة؟", hasPlayers() ? dealerSeat() : 0);
   openModal("playersModal");
 };
 $("playersSave").onclick = () => {
@@ -1057,7 +1056,7 @@ document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e =
 
 load();
 setPickGame(GAME);
-playersBlock($("startPlayers"), "اللاعبين بالترتيب حول الطاولة", "مين بيوزّع أول؟", state.firstDealer || 0);
+playersBlock($("startPlayers"), "اللاعبين بالترتيب حول الطاولة · ⭐ اسم الفريق", "مين بيوزّع أول؟", state.firstDealer || 0);
 loadWinSound();
 blankInputs();
 render();
