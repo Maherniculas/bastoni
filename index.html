@@ -333,7 +333,7 @@ tr.ignored td{opacity:.4}
     <b>الطلب:</b> من 7 لـ 13.<br>
     <b>إذا الطالب نجح:</b> بياخد عدد اللفات اللي أخدها، والخصم ما بياخد شي.<br>
     <b>إذا الطالب فشل:</b> بينخصم منه قيمة الطلب، والخصم بياخد عدد لفاته.<br>
-    <b>الكبوت (13):</b> بينحسب متل أي طلب عادي.<br><br>
+    <b>الكبوت:</b> إذا طلب كبوت وجابه = 26. إذا جاب كبوت بدون ما يطلبه = 16. إذا طلب كبوت وخسره = −16، والخصم بياخد نقطة وحدة بس.<br><br>
     بكل جولة بتختار مين طلب، وقديش طلب، وقديش أخد الطالب من لفات. لفات الخصم بتنحسب لحالها (13 ناقص لفات الطالب).
   </div>
   <div class="help" id="helpB">
@@ -410,7 +410,11 @@ function calcTeam(bid, tricks, nilType, nilStatus, extraFlag, extraStatus){
 
 /* ===== طرنيب 61 ===== */
 function scoreT(r){
-  const ok = r.tricks >= r.bid, db = ok ? r.tricks : -r.bid, dop = ok ? 0 : 13 - r.tricks;
+  const ok = r.tricks >= r.bid;
+  let db, dop;
+  if (r.bid === 13){ db = ok ? 26 : -16; dop = ok ? 0 : 1; }          // طالب كبوت: جابه 26، خسره −16 والخصم 1
+  else if (ok){ db = r.tricks === 13 ? 16 : r.tricks; dop = 0; }       // جاب كبوت بدون ما يطلبه: 16
+  else { db = -r.bid; dop = 13 - r.tricks; }
   return r.bidder === 1 ? { d1:db, d2:dop } : { d1:dop, d2:db };
 }
 function evaluateT(rounds){
