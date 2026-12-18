@@ -14,129 +14,102 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#06100e; --bg2:#0b1a17; --felt:#0f2a24;
+  --bg:#06100e; --bg2:#0b1a17;
   --glass:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
   --text:#f1f5f4; --muted:#93a8a2;
   --gold:#f5c451; --gold2:#e9a923;
-  --t1:#2fd3e6; --t1-soft:rgba(47,211,230,.13); --t1-ink:#03222a;
-  --t2:#ff7a90; --t2-soft:rgba(255,122,144,.13); --t2-ink:#2c0910;
+  --t1:#2fd3e6; --t1-soft:rgba(47,211,230,.12); --t1-ink:#03222a;
+  --t2:#ff7a90; --t2-soft:rgba(255,122,144,.12); --t2-ink:#2c0910;
   --ok:#34d27b; --warn:#f6a723; --bad:#f2545b;
-  --r:22px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
 html,body{margin:0}
-html{background:#06100e}
 body{
   min-height:100vh;color:var(--text);
   font-family:"Cairo",-apple-system,"Segoe UI",Tahoma,sans-serif;
   background:
-    radial-gradient(900px 520px at 50% -12%, rgba(52,210,123,.16), transparent 60%),
-    radial-gradient(600px 400px at 100% 100%, rgba(245,196,81,.07), transparent 60%),
+    radial-gradient(900px 520px at 50% -12%, rgba(52,210,123,.14), transparent 60%),
     linear-gradient(180deg,var(--bg2),var(--bg));
   background-attachment:fixed;
 }
-body::before{ /* نقشة أوراق اللعب */
-  content:"";position:fixed;inset:0;pointer-events:none;opacity:.035;z-index:0;
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.03;z-index:0;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23fff' font-family='serif' font-size='26'%3E%3Ctext x='8' y='34'%3E♠%3C/text%3E%3Ctext x='68' y='34'%3E♥%3C/text%3E%3Ctext x='38' y='94'%3E♦%3C/text%3E%3Ctext x='98' y='94'%3E♣%3C/text%3E%3C/g%3E%3C/svg%3E");
 }
-button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;padding:0}
-button:active{transform:scale(.97)}
-.app{position:relative;z-index:1;max-width:480px;margin:auto;padding:0 12px calc(100px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;padding:0;user-select:none;-webkit-user-select:none}
+button:active{transform:scale(.96)}
+.app{position:relative;z-index:1;max-width:480px;margin:auto;padding:0 10px calc(96px + env(safe-area-inset-bottom))}
 
-/* الرأس */
-.head{position:sticky;top:0;z-index:40;margin:0 -12px 10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;
-  background:rgba(6,16,14,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+/* الرأس الثابت */
+.head{position:sticky;top:0;z-index:40;margin:0 -10px 10px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;
+  background:rgba(6,16,14,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .top{display:flex;align-items:center;gap:8px;margin:0 2px 8px}
 .brand{flex:1;display:flex;align-items:center;gap:8px;font-weight:900;font-size:19px}
-.brand .suit{width:32px;height:32px;border-radius:12px;display:grid;place-items:center;font-size:20px;
-  background:linear-gradient(145deg,var(--gold),var(--gold2));color:#2a1b00;box-shadow:0 6px 18px rgba(245,196,81,.25)}
-.pill{font-size:12px;font-weight:800;color:var(--gold);background:rgba(245,196,81,.1);border:1px solid rgba(245,196,81,.25);padding:3px 10px;border-radius:999px}
-.icon-btn{width:36px;height:36px;border-radius:13px;background:var(--glass);border:1px solid var(--line);display:grid;place-items:center;font-size:18px}
-.icon-btn.off{opacity:.45}
+.brand .suit{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;font-size:18px;
+  background:linear-gradient(145deg,var(--gold),var(--gold2));color:#2a1b00}
+.pill{font-size:12px;font-weight:800;color:var(--gold);background:rgba(245,196,81,.1);border:1px solid rgba(245,196,81,.25);padding:2px 10px;border-radius:999px}
+.icon-btn{width:36px;height:36px;border-radius:12px;background:var(--glass);border:1px solid var(--line);display:grid;place-items:center;font-size:17px}
 
-/* لوحة النتيجة */
 .board{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.team{position:relative;border-radius:18px;padding:8px 10px 8px;text-align:center;overflow:hidden;
+.team{position:relative;border-radius:18px;padding:8px 10px;text-align:center;overflow:hidden;
   background:linear-gradient(180deg,var(--soft),rgba(255,255,255,.02));border:1px solid var(--edge)}
-.team.t1{--c:var(--t1);--soft:var(--t1-soft);--edge:rgba(47,211,230,.3)}
-.team.t2{--c:var(--t2);--soft:var(--t2-soft);--edge:rgba(255,122,144,.3)}
-.team::after{content:"";position:absolute;inset-inline:18%;top:0;height:3px;border-radius:0 0 6px 6px;background:var(--c)}
+.t1{--c:var(--t1);--soft:var(--t1-soft);--ink:var(--t1-ink);--edge:rgba(47,211,230,.3)}
+.t2{--c:var(--t2);--soft:var(--t2-soft);--ink:var(--t2-ink);--edge:rgba(255,122,144,.3)}
+.team::after{content:"";position:absolute;inset-inline:20%;top:0;height:3px;border-radius:0 0 6px 6px;background:var(--c)}
 .team .name{font-weight:800;font-size:14px;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.team .crown{position:absolute;top:5px;inset-inline-start:8px;font-size:14px;opacity:0;transform:scale(.5);transition:.3s}
-.team.lead .crown{opacity:1;transform:none}
-.team .pts{display:inline-block;font-size:36px;font-weight:900;line-height:1.1;margin:0 4px;font-variant-numeric:tabular-nums;transition:color .3s}
-.team .pts.neg{color:var(--bad)}
-.delta{display:inline-block;vertical-align:middle;direction:ltr;unicode-bidi:isolate;font-size:12px;font-weight:800;padding:1px 9px;border-radius:999px}
+.team .crown{position:absolute;top:5px;inset-inline-start:8px;font-size:14px;opacity:0;transition:.3s}
+.team.lead .crown{opacity:1}
+.pts{display:inline-block;font-size:36px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.pts.neg{color:var(--bad)}
+.delta{display:inline-block;vertical-align:middle;margin-inline-start:4px;direction:ltr;unicode-bidi:isolate;font-size:12px;font-weight:800;padding:0 8px;border-radius:999px}
 .delta.up{background:rgba(52,210,123,.14);color:var(--ok)}
 .delta.down{background:rgba(242,84,91,.14);color:var(--bad)}
 .goal{height:4px;border-radius:9px;background:rgba(255,255,255,.07);margin:4px 4px 0;overflow:hidden}
 .goal i{display:block;height:100%;width:0;background:var(--c);border-radius:9px;transition:width .45s}
 .bags{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:6px}
-.bags small{font-size:11px;color:var(--muted);font-weight:700;margin-inline-end:4px}
-.pip{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.12);transition:background .3s}
+.bags small{font-size:11px;color:var(--muted);font-weight:700;margin-inline-end:3px}
+.pip{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.12)}
 .pip.on{background:var(--ok)}
 .bags.warn .pip.on{background:var(--warn)}
 .bags.danger .pip.on{background:var(--bad)}
 .banner{text-align:center;font-weight:900;font-size:15px;margin:6px 0 0;color:var(--gold)}
 .banner:empty{display:none}
 
-/* لوحات الإدخال */
-.panel{border-radius:18px;padding:10px;margin-bottom:8px;background:var(--glass);border:1px solid var(--line);position:relative}
-.panel.t1{--c:var(--t1);--ink:var(--t1-ink);--soft:var(--t1-soft)}
-.panel.t2{--c:var(--t2);--ink:var(--t2-ink);--soft:var(--t2-soft)}
-.panel-h{display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px;margin-bottom:2px}
-.panel-h .dot{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
-.panel-h .note{margin-inline-start:auto;font-size:12px;color:var(--muted);font-weight:700}
-.flabel{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;color:var(--muted);margin:6px 2px 4px}
-.flabel b{color:var(--c);font-size:15px}
-.chips{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.chip{height:32px;border-radius:9px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;transition:background .15s,color .15s}
-.chip.on{background:var(--c);color:var(--ink);border-color:transparent;box-shadow:0 4px 14px var(--soft)}
-.chips.disabled{opacity:.25;pointer-events:none}
-.zero{display:grid;grid-template-columns:44px 1.45fr 1fr;gap:5px;align-items:center;margin-top:6px}
-.zero > span{font-size:12px;font-weight:800;color:var(--muted)}
-.seg{display:flex;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:3px;gap:2px}
-.seg button{flex:1;height:28px;white-space:nowrap;border-radius:9px;font-size:13px;font-weight:800;color:var(--muted)}
-.seg button.on{background:var(--c);color:var(--ink)}
-.seg.status button.on[data-v="success"]{background:var(--ok);color:#03200f}
-.seg.status button.on[data-v="fail"]{background:var(--bad);color:#2b0306}
-.seg.disabled{opacity:.25;pointer-events:none}
+/* الإدخال: الفريقين جنب بعض */
+.entry{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.col{border-radius:18px;padding:10px 8px;background:var(--glass);border:1px solid var(--line);border-top:3px solid var(--c)}
+.col h3{margin:0 0 6px;text-align:center;font-size:15px;font-weight:900;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbl{font-size:12px;font-weight:800;color:var(--muted);text-align:center;margin:8px 0 4px}
+.stepper{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:4px}
+.stepper button.pm{width:38px;height:40px;border-radius:11px;background:rgba(255,255,255,.06);font-size:22px;font-weight:900;flex:none}
+.stepper .val{flex:1;height:40px;border-radius:11px;font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--muted)}
+.stepper .val.set{color:var(--ink);background:var(--c)}
+.stepper.disabled{opacity:.3;pointer-events:none}
+.zrow{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px}
+.zbtn{height:36px;border-radius:11px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap}
+.zbtn.on{background:var(--c);color:var(--ink);border-color:transparent}
+.zbtn.ok{background:var(--ok);color:#03200f;border-color:transparent}
+.zbtn.bad{background:var(--bad);color:#2b0306;border-color:transparent}
+.zbtn.ask{color:var(--warn);border-color:rgba(246,167,35,.5)}
+.zbtn:disabled{opacity:.25}
+.sum{text-align:center;font-size:13px;font-weight:800;color:var(--muted);margin:10px 0 0}
+.sum.ok{color:var(--ok)} .sum.bad{color:var(--warn)}
+.tip{text-align:center;font-size:12px;color:var(--muted);margin-top:4px;opacity:.75}
 
 /* الشريط السفلي */
-.dock{position:fixed;inset-inline:0;bottom:0;z-index:50;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
-  background:linear-gradient(180deg,rgba(6,16,14,0),rgba(6,16,14,.92) 35%);}
-.dock-in{max-width:480px;margin:auto;display:flex;gap:8px;align-items:center}
-.sum{display:block;font-size:12px;font-weight:800;opacity:.75;line-height:1.2}
-.sum.ok::before{content:"✓ "}
-.sum.bad{color:#7a1d00;opacity:1}
-.calc{flex:1;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;border-radius:18px;font-weight:900;font-size:18px;color:#2a1b00;
-  background:linear-gradient(180deg,var(--gold),var(--gold2));box-shadow:0 10px 30px rgba(245,196,81,.28)}
-.round-btn{width:52px;height:52px;border-radius:18px;background:#14231f;border:1px solid var(--line);font-size:22px;display:grid;place-items:center}
-.mic{position:relative}
-.mic.live{background:var(--bad);border-color:transparent;color:#fff}
-.mic.live::before{content:"";position:absolute;inset:-5px;border-radius:22px;border:2px solid var(--bad);animation:pulse 1.2s infinite}
-@keyframes pulse{0%{opacity:.9;transform:scale(.95)}100%{opacity:0;transform:scale(1.25)}}
+.dock{position:fixed;inset-inline:0;bottom:0;z-index:50;padding:10px 10px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(6,16,14,0),rgba(6,16,14,.94) 35%)}
+.dock-in{max-width:480px;margin:auto;display:flex;gap:8px}
+.calc{flex:1;height:54px;border-radius:18px;font-weight:900;font-size:18px;color:#2a1b00;
+  background:linear-gradient(180deg,var(--gold),var(--gold2));box-shadow:0 10px 30px rgba(245,196,81,.25)}
+.round-btn{width:54px;height:54px;border-radius:18px;background:#14231f;border:1px solid var(--line);font-size:22px;display:grid;place-items:center}
 
-/* فقاعة الصوت */
-.bubble{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);z-index:60;
-  width:min(92vw,440px);background:#101f1b;border:1px solid rgba(245,196,81,.3);border-radius:18px;padding:10px 14px;
-  box-shadow:0 18px 40px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:.25s}
-.bubble.show{opacity:1;transform:translateX(-50%)}
-.bubble .heard{font-size:15px;font-weight:700}
-.bubble .got{font-size:13px;color:var(--gold);margin-top:3px;font-weight:700}
-.bubble .got:empty{display:none}
-
-/* شريط الأوامر (إملاء الكيبورد) */
-.cmdbar{position:fixed;top:0;inset-inline:0;z-index:900;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;
-  background:rgba(6,16,14,.96);border-bottom:1px solid rgba(245,196,81,.3);display:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-.cmdbar.show{display:block;animation:fade .2s}
-.cmdbar-in{max-width:480px;margin:auto;display:flex;gap:8px;align-items:center}
-.cmdbar input{flex:1;height:50px;border-radius:16px;border:1px solid rgba(245,196,81,.45);background:#0c1a17;color:var(--text);
-  font:inherit;font-size:17px;font-weight:700;padding:0 14px}
-.cmdbar input:focus{outline:none;border-color:var(--gold)}
-.cmdbar .hint{max-width:480px;margin:6px auto 0;font-size:12px;color:var(--muted);font-weight:700;text-align:center}
-.cmdbar .go{width:50px;height:50px;border-radius:16px;background:linear-gradient(180deg,var(--gold),var(--gold2));color:#2a1b00;font-size:20px;font-weight:900}
-.cmdbar .x{width:42px;height:50px;border-radius:14px;background:#18302a;font-size:18px}
+/* لوحة الأرقام */
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pad button{height:52px;border-radius:14px;background:#18302a;border:1px solid var(--line);font-size:20px;font-weight:900}
+.pad button.on{background:var(--c);color:var(--ink)}
+.pad button.clear{font-size:15px;color:var(--muted)}
 
 /* تنبيه */
 .toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%) translateY(-20px);z-index:3000;
@@ -151,7 +124,7 @@ button:active{transform:scale(.97)}
 .modal.center{align-items:center;padding:20px}
 .modal.show{display:flex;animation:fade .2s}
 .sheet{width:100%;max-width:480px;max-height:88vh;overflow:auto;background:linear-gradient(180deg,#11221e,#0a1513);
-  border:1px solid var(--line);border-radius:26px 26px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:up .25s ease}
+  border:1px solid var(--line);border-radius:26px 26px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:up .22s ease}
 .modal.center .sheet{border-radius:26px;padding:24px 18px}
 .sheet h2,.sheet h3{margin:0 0 12px;text-align:center}
 .grab{width:42px;height:5px;border-radius:9px;background:rgba(255,255,255,.18);margin:-6px auto 14px}
@@ -165,14 +138,8 @@ button:active{transform:scale(.97)}
 .field-in:focus{outline:2px solid var(--gold);outline-offset:1px}
 .in-t1{border-color:rgba(47,211,230,.45)} .in-t2{border-color:rgba(255,122,144,.45)}
 .vs{text-align:center;color:var(--muted);font-weight:900;margin-top:8px}
-.set{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 4px;border-top:1px solid var(--line);font-weight:700}
-.set select{background:#0c1a17;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit}
-.switch{width:50px;height:30px;border-radius:99px;background:#2a3b37;position:relative;transition:.2s;flex:none}
-.switch::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
-.switch.on{background:var(--ok)} .switch.on::after{right:23px}
 .help{line-height:1.9;color:#d5e2de;font-size:15px}
 .help b{color:var(--gold)}
-.help .ex{display:block;background:rgba(255,255,255,.05);border-radius:10px;padding:4px 10px;margin:4px 0;font-weight:700;color:#fff}
 table.hist{width:100%;border-collapse:collapse;font-size:14px}
 table.hist th{color:var(--muted);font-size:12px;padding:6px 4px}
 table.hist td{padding:8px 4px;border-top:1px solid var(--line);text-align:center;vertical-align:top}
@@ -182,7 +149,7 @@ table.hist .n{color:var(--muted);font-weight:800}
 .tag{display:block;font-size:11px;color:var(--muted);font-weight:600}
 th.c1{color:var(--t1)} th.c2{color:var(--t2)}
 
-/* شاشة الفوز */
+/* الفوز */
 #win{position:fixed;inset:0;z-index:2000;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;
   background:radial-gradient(600px 400px at 50% 40%,rgba(245,196,81,.22),transparent 70%),rgba(3,8,7,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #win.show{display:flex;animation:fade .3s}
@@ -200,46 +167,41 @@ th.c1{color:var(--t1)} th.c2{color:var(--t2)}
 </head>
 <body>
 <div class="toast" id="toast"></div>
-<div class="cmdbar" id="cmdbar">
-  <div class="cmdbar-in">
-    <input id="cmdIn" placeholder="اضغط 🎤 بالكيبورد واحكي" autocomplete="off" autocorrect="off" enterkeyhint="send">
-    <button class="go" id="cmdGo" aria-label="تنفيذ">↵</button>
-    <button class="x" id="cmdClose" aria-label="إغلاق">✕</button>
-  </div>
-  <div class="hint" id="cmdHint">احكي مثلًا: «أحمد طلب أربعة، سامي طلب خمسة» · بيتنفذ لحاله لما توقف حكي</div>
-</div>
-<div class="bubble" id="bubble"><div class="heard" id="heard"></div><div class="got" id="got"></div></div>
 
 <div class="app">
- <div class="head">
-  <div class="top">
-    <div class="brand"><span class="suit">♠</span>بستوني <span class="pill" id="roundPill">الجولة 1</span></div>
-    <button class="icon-btn" id="speakBtn" aria-label="الصوت">🔊</button>
-    <button class="icon-btn" id="histBtn" aria-label="سجل اللعبة">📜</button>
-    <button class="icon-btn" id="menuBtn" aria-label="القائمة">⋯</button>
+  <div class="head">
+    <div class="top">
+      <div class="brand"><span class="suit">♠</span>بستوني <span class="pill" id="roundPill">الجولة 1</span></div>
+      <button class="icon-btn" id="histBtn" aria-label="سجل اللعبة">📜</button>
+      <button class="icon-btn" id="menuBtn" aria-label="القائمة">⋯</button>
+    </div>
+    <div class="board">
+      <div class="team t1" id="team1"><span class="crown">👑</span><div class="name" id="name1"></div><div><span class="pts" id="pts1">0</span><span class="delta" id="delta1"></span></div><div class="goal"><i id="goal1"></i></div><div class="bags" id="bags1"></div></div>
+      <div class="team t2" id="team2"><span class="crown">👑</span><div class="name" id="name2"></div><div><span class="pts" id="pts2">0</span><span class="delta" id="delta2"></span></div><div class="goal"><i id="goal2"></i></div><div class="bags" id="bags2"></div></div>
+    </div>
+    <div class="banner" id="banner"></div>
   </div>
 
-  <div class="board">
-    <div class="team t1" id="team1"><span class="crown">👑</span><div class="name" id="name1"></div><div><span class="pts" id="pts1">0</span><span class="delta" id="delta1"></span></div><div class="goal"><i id="goal1"></i></div><div class="bags" id="bags1"></div></div>
-    <div class="team t2" id="team2"><span class="crown">👑</span><div class="name" id="name2"></div><div><span class="pts" id="pts2">0</span><span class="delta" id="delta2"></span></div><div class="goal"><i id="goal2"></i></div><div class="bags" id="bags2"></div></div>
-  </div>
-  <div class="banner" id="banner"></div>
- </div>
-
-  <div id="panels"></div>
+  <div class="entry" id="entry"></div>
+  <div class="sum" id="sum">مجموع اللفات 0 / 13</div>
+  <div class="tip">اضغط على الرقم لتختار مباشرة، أو استعمل − و +</div>
 </div>
 
-<div class="dock">
-  <div class="dock-in" style="position:relative">
-        <button class="round-btn" id="undoBtn" aria-label="رجوع">↶</button>
-    <button class="calc" id="calcBtn">احسب الجولة<span class="sum" id="sum">مجموع اللفات 0/13</span></button>
-    <button class="round-btn mic" id="micBtn" aria-label="أمر صوتي">🎤</button>
-  </div>
-</div>
+<div class="dock"><div class="dock-in">
+  <button class="round-btn" id="undoBtn" aria-label="رجوع">↶</button>
+  <button class="calc" id="calcBtn">احسب الجولة</button>
+</div></div>
+
+<!-- لوحة الأرقام -->
+<div class="modal" id="padModal"><div class="sheet" id="padSheet">
+  <div class="grab"></div>
+  <h3 id="padTitle"></h3>
+  <div class="pad" id="pad"></div>
+</div></div>
 
 <!-- بداية -->
 <div class="modal center" id="startModal"><div class="sheet">
-  <div style="text-align:center;font-size:44px;margin-bottom:4px">♠♥♦♣</div>
+  <div style="text-align:center;font-size:40px;margin-bottom:4px">♠♥♦♣</div>
   <h2>لعبة جديدة</h2>
   <input class="field-in in-t1" id="startName1" placeholder="اسم الفريق الأول" maxlength="18" autocomplete="off">
   <div class="vs">ضد</div>
@@ -256,32 +218,9 @@ th.c1{color:var(--t1)} th.c2{color:var(--t2)}
 <!-- القائمة -->
 <div class="modal" id="menuModal"><div class="sheet">
   <div class="grab"></div>
-  <div class="row2">
-    <button class="btn" id="mClear">🧹 تفريغ الإدخالات</button>
-    <button class="btn" id="mHelp">❓ الشرح والأوامر</button>
-  </div>
+  <button class="btn" id="mClear">🧹 تفريغ الإدخالات</button>
+  <button class="btn" id="mHelp">❓ شرح الحساب</button>
   <button class="btn red" id="mNew">🔄 لعبة جديدة</button>
-  <div style="margin-top:14px">
-    <div class="set" style="border-top:none;color:var(--muted);font-size:12px">نسخة 18.12 · 4</div>
-    <div class="set">قراءة النتيجة بصوت عالي<button class="switch" id="swSpeak"></button></div>
-    <div class="set"><div>استماع متواصل<div class="tag">المايك بيضل شغال بين الأوامر لحد ما تقول "وقف"</div></div><button class="switch" id="swHands"></button></div>
-    <div class="set">طريقة الأوامر الصوتية
-      <select id="modeSel">
-        <option value="keyboard">إملاء الكيبورد (أفضل للآيفون)</option>
-        <option value="web">مايك الصفحة</option>
-      </select>
-    </div>
-    <div class="set">لهجة مايك الصفحة
-      <select id="langSel">
-        <option value="ar-SA">عربي (عام)</option>
-        <option value="ar-JO">أردني / شامي</option>
-        <option value="ar-LB">لبناني</option>
-        <option value="ar-PS">فلسطيني</option>
-        <option value="ar-EG">مصري</option>
-        <option value="ar-IQ">عراقي</option>
-      </select>
-    </div>
-  </div>
 </div></div>
 
 <!-- السجل -->
@@ -295,19 +234,10 @@ th.c1{color:var(--t1)} th.c2{color:var(--t2)}
     <b>الطلب:</b> من 1 لـ 9 بنفس قيمته، ومن 10 وفوق بيتضاعف.<br>
     <b>الصفر:</b> صفر = ±10، صفر أعمى = ±20 (لكل صفر).<br>
     <b>الباغز:</b> كل لفة زيادة عن الطلب = باغ، وكل 10 باغز = −10.<br>
-    إذا عند الفريق صفرين، ما في طلب. ولو انكسر صفر وأخد لفات، اختار الإنجاز الحقيقي وبتنحسب باغز.
-  </div>
-  <h3 style="margin-top:18px">🎤 الأوامر الصوتية</h3>
-  <div class="help">
-    اضغط المايك واحكي بشكل طبيعي، وفيك تذكر الفريق باسمه أو تقول "الأول" و"التاني":
-    <span class="ex">"أحمد طلب أربعة وأخد ستة"</span>
-    <span class="ex">"سامي خمسة سبعة" ← طلب 5، إنجاز 7</span>
-    <span class="ex">"الأول طلب أربعة، التاني طلب خمسة"</span>
-    <span class="ex">"سامي صفر نجح" / "أحمد صفر أعمى فشل"</span>
-    <span class="ex">"الصفر التاني لسامي نجح"</span>
-    <b>أوامر عامة:</b>
-    <span class="ex">"احسب" · "رجوع" · "امسح" · "النتيجة" · "سجل اللعبة" · "وقف"</span>
-    وفيك تحكي كل الجولة بجملة وحدة: <span class="ex">"أحمد طلب أربعة أخد ستة، سامي طلب خمسة أخد سبعة، احسب"</span>
+    إذا عند الفريق صفرين، ما في طلب. ولو انكسر صفر وأخد لفات، اختار الإنجاز الحقيقي وبتنحسب باغز.<br><br>
+    <b>زر الصفر:</b> كل ضغطة بتبدّل: لا ← صفر ← أعمى.<br>
+    <b>زر الحالة:</b> كل ضغطة بتبدّل: نجح ← فشل.<br>
+    لما تختار إنجاز فريق، إنجاز التاني بيتعبّى لحاله (المجموع 13).
   </div>
   <button class="btn" data-close="helpModal">تمام</button>
 </div></div>
@@ -327,9 +257,7 @@ th.c1{color:var(--t1)} th.c2{color:var(--t2)}
 const $ = id => document.getElementById(id);
 const KEY = "bastoni_game_v2";
 
-/* ================= الحالة ================= */
-let state = { name1:"الفريق 1", name2:"الفريق 2", rounds:[], started:false,
-  settings:{ speak:true, handsFree:false, lang:"ar-SA", mode:null } };
+let state = { name1:"الفريق 1", name2:"الفريق 2", rounds:[], started:false };
 let inputs, autoFilled, view;
 
 function blankInputs(){
@@ -340,16 +268,13 @@ function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e
 function load(){
   try{
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && Array.isArray(s.rounds)){
-      const settings = Object.assign({}, state.settings, s.settings || {});
-      state = Object.assign(state, s); state.settings = settings;
-    }
+    if (s && Array.isArray(s.rounds)){ state.name1 = s.name1 || state.name1; state.name2 = s.name2 || state.name2; state.rounds = s.rounds; state.started = !!s.started; }
   }catch(e){}
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const nameOf = t => t === 1 ? state.name1 : state.name2;
 
-/* ================= قواعد الحساب ================= */
+/* ===== قواعد الحساب ===== */
 function zeroPoints(type, status){
   if (type === "nil" || type === "yes") return status === "success" ? 10 : -10;
   if (type === "blind") return status === "success" ? 20 : -20;
@@ -392,82 +317,120 @@ function evaluate(rounds){
   return { t1,t2,b1,b2,overtime,result,rows };
 }
 
-/* ================= بناء لوحات الإدخال ================= */
-function buildPanels(){
-  let html = "";
+/* ===== بناء الإدخال ===== */
+function buildEntry(){
+  let h = "";
   for (const t of [1,2]){
-    let bid = "", tr = "";
-    for (let n=1;n<=13;n++) bid += `<button class="chip" data-t="${t}" data-f="bid" data-v="${n}">${n}</button>`;
-    for (let n=0;n<=13;n++) tr += `<button class="chip" data-t="${t}" data-f="tricks" data-v="${n}">${n}</button>`;
-    const zero = (f, label, plainVal) => `
-      <div class="zero"><span>${label}</span>
-        <div class="seg" id="${f}${t}seg">
-          <button data-t="${t}" data-f="${f}" data-v="none">لا</button>
-          <button data-t="${t}" data-f="${f}" data-v="${plainVal}">صفر</button>
-          <button data-t="${t}" data-f="${f}" data-v="blind">أعمى 👁</button>
-        </div>
-        <div class="seg status" id="${f}S${t}seg">
-          <button data-t="${t}" data-f="${f}S" data-v="success">✓ نجح</button>
-          <button data-t="${t}" data-f="${f}S" data-v="fail">✗ فشل</button>
-        </div>
+    const stepper = (f, label) => `
+      <div class="lbl">${label}</div>
+      <div class="stepper" id="${f}St${t}">
+        <button class="pm" data-t="${t}" data-f="${f}" data-a="+1" aria-label="زيادة">+</button>
+        <button class="val" id="${f}V${t}" data-t="${t}" data-f="${f}" data-a="pad">—</button>
+        <button class="pm" data-t="${t}" data-f="${f}" data-a="-1" aria-label="نقصان">−</button>
       </div>`;
-    html += `
-    <section class="panel t${t}" id="panel${t}">
-      <div class="panel-h"><span class="dot"></span><span id="pname${t}"></span><span class="note" id="pnote${t}"></span></div>
-      <div class="flabel">الطلب <b id="bidv${t}">—</b></div>
-      <div class="chips" id="bidchips${t}">${bid}</div>
-      <div class="flabel">الإنجاز (اللفات) <b id="trv${t}">—</b></div>
-      <div class="chips" id="trchips${t}">${tr}</div>
-      ${zero("nil","صفر ١","nil")}
-      ${zero("ex","صفر ٢","yes")}
-    </section>`;
+    h += `<div class="col t${t}">
+      <h3 id="col${t}"></h3>
+      ${stepper("bid","الطلب")}
+      ${stepper("tricks","الإنجاز")}
+      <div class="lbl">الأصفار</div>
+      <div class="zrow"><button class="zbtn" id="nilB${t}" data-t="${t}" data-a="zero" data-f="nil"></button><button class="zbtn" id="nilSB${t}" data-t="${t}" data-a="status" data-f="nil"></button></div>
+      <div class="zrow"><button class="zbtn" id="exB${t}" data-t="${t}" data-a="zero" data-f="ex"></button><button class="zbtn" id="exSB${t}" data-t="${t}" data-a="status" data-f="ex"></button></div>
+    </div>`;
   }
-  $("panels").innerHTML = html;
-  $("panels").addEventListener("click", function(e){
-    const b = e.target.closest("button[data-f]");
+  $("entry").innerHTML = h;
+  $("entry").addEventListener("click", e => {
+    const b = e.target.closest("button[data-a]");
     if (!b) return;
-    setField(+b.dataset.t, b.dataset.f, b.dataset.v, true);
+    const t = +b.dataset.t, f = b.dataset.f, a = b.dataset.a, I = inputs[t];
+    if (a === "pad"){ openPad(t, f); return; }
+    if (a === "+1" || a === "-1"){
+      const min = f === "bid" ? 1 : 0;
+      let v = I[f];
+      if (v === ""){
+        if (a === "-1") return;
+        v = f === "tricks" && I.bid !== "" ? Number(I.bid) : min;   // الإنجاز بيبلّش من قيمة الطلب
+      } else {
+        v = Number(v) + (a === "+1" ? 1 : -1);
+        if (v < min){ setVal(t, f, ""); renderInputs(); return; }
+        if (v > 13) v = 13;
+      }
+      setVal(t, f, String(v));
+    }
+    else if (a === "zero"){
+      const plain = f === "nil" ? "nil" : "yes";
+      const order = ["none", plain, "blind"];
+      I[f] = order[(order.indexOf(I[f]) + 1) % 3];
+      if (I[f] === "none") I[f + "S"] = "";
+      if (isDoubleZero(I.nil, I.ex)) I.bid = "";
+    }
+    else if (a === "status"){
+      I[f + "S"] = I[f + "S"] === "success" ? "fail" : "success";
+    }
     renderInputs();
   });
 }
 
-function setField(t, f, v, toggle){
+function setVal(t, f, v){
   const I = inputs[t], o = t === 1 ? 2 : 1;
-  if (f === "bid"){ I.bid = (toggle && I.bid === v) ? "" : v; }
-  else if (f === "tricks"){
-    I.tricks = (toggle && I.tricks === v) ? "" : v;
+  I[f] = v;
+  if (f === "tricks"){
     autoFilled[t] = false;
-    if (I.tricks !== "" && (inputs[o].tricks === "" || autoFilled[o])){
-      inputs[o].tricks = String(13 - Number(I.tricks)); autoFilled[o] = true;
+    if (v !== "" && (inputs[o].tricks === "" || autoFilled[o])){
+      inputs[o].tricks = String(13 - Number(v)); autoFilled[o] = true;
     }
   }
-  else if (f === "nil" || f === "ex"){ I[f] = v; if (v === "none") I[f + "S"] = ""; }
-  else if (f === "nilS" || f === "exS"){ I[f] = (toggle && I[f] === v) ? "" : v; }
-  if (isDoubleZero(I.nil, I.ex)) I.bid = "";
 }
 
+/* لوحة الأرقام */
+let padTarget = null;
+function openPad(t, f){
+  padTarget = { t, f };
+  const I = inputs[t], min = f === "bid" ? 1 : 0;
+  $("padTitle").textContent = (f === "bid" ? "طلب " : "إنجاز ") + nameOf(t);
+  $("padSheet").className = "sheet t" + t;
+  let h = "";
+  for (let n = min; n <= 13; n++) h += `<button data-n="${n}" class="${I[f] === String(n) ? "on" : ""}">${n}</button>`;
+  h += `<button data-n="" class="clear">مسح</button>`;
+  $("pad").innerHTML = h;
+  openModal("padModal");
+}
+$("pad") && $("pad").addEventListener("click", e => {
+  const b = e.target.closest("button[data-n]");
+  if (!b || !padTarget) return;
+  setVal(padTarget.t, padTarget.f, b.dataset.n);
+  closeModal("padModal"); renderInputs();
+});
+
+const ZNAME = { none:"لا صفر", nil:"صفر", yes:"صفر", blind:"صفر أعمى" };
 function renderInputs(){
   for (const t of [1,2]){
     const I = inputs[t], dz = isDoubleZero(I.nil, I.ex);
-    $("pname"+t).textContent = "فريق " + nameOf(t);
-    $("pnote"+t).textContent = dz ? "صفرين: بدون طلب" : "";
-    $("bidchips"+t).classList.toggle("disabled", dz);
-    $("bidv"+t).textContent = I.bid || "—";
-    $("trv"+t).textContent = I.tricks === "" ? "—" : I.tricks;
-    document.querySelectorAll(`#panel${t} button[data-f]`).forEach(b => {
-      b.classList.toggle("on", I[b.dataset.f] === b.dataset.v);
-    });
-    $("nilS"+t+"seg").classList.toggle("disabled", I.nil === "none");
-    $("exS"+t+"seg").classList.toggle("disabled", I.ex === "none");
+    $("col"+t).textContent = nameOf(t);
+    $("bidSt"+t).classList.toggle("disabled", dz);
+    for (const f of ["bid","tricks"]){
+      const el = $(f+"V"+t);
+      el.textContent = (f === "bid" && dz) ? "صفرين" : (I[f] === "" ? "—" : I[f]);
+      el.classList.toggle("set", I[f] !== "");
+      if (f === "bid") el.style.fontSize = dz ? "15px" : "";
+    }
+    for (const f of ["nil","ex"]){
+      const zb = $(f+"B"+t), sb = $(f+"SB"+t);
+      zb.textContent = ZNAME[I[f]];
+      zb.classList.toggle("on", I[f] !== "none");
+      sb.disabled = I[f] === "none";
+      const st = I[f+"S"];
+      sb.textContent = I[f] === "none" ? "—" : st === "success" ? "✓ نجح" : st === "fail" ? "✗ فشل" : "نجح؟";
+      sb.className = "zbtn " + (st === "success" ? "ok" : st === "fail" ? "bad" : (I[f] !== "none" ? "ask" : ""));
+    }
   }
   const has = inputs[1].tricks !== "" || inputs[2].tricks !== "";
   const sum = (Number(inputs[1].tricks)||0) + (Number(inputs[2].tricks)||0);
   const s = $("sum");
-  s.textContent = "مجموع اللفات " + sum + "/13";
+  s.textContent = (has && sum === 13 ? "✓ " : "") + "مجموع اللفات " + sum + " / 13";
   s.className = "sum " + (!has ? "" : sum === 13 ? "ok" : "bad");
 }
 
-/* ================= عرض النتيجة ================= */
+/* ===== عرض النتيجة ===== */
 function render(){
   view = evaluate(state.rounds);
   const last = view.rows[view.rows.length-1];
@@ -494,24 +457,21 @@ function render(){
   else if (view.overtime) bn.textContent = "تعادل تام: جولة إضافية";
   else bn.textContent = "";
   renderInputs();
-  $("speakBtn").classList.toggle("off", !state.settings.speak);
-  $("speakBtn").textContent = state.settings.speak ? "🔊" : "🔇";
 }
 
-/* ================= أدوات الواجهة ================= */
+/* ===== أدوات ===== */
 let toastTimer;
 function toast(msg, err){
   const t = $("toast"); t.textContent = msg; t.classList.toggle("err", !!err); t.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
 }
-const openModal = id => $(id).classList.add("show");
-const closeModal = id => $(id).classList.remove("show");
+function openModal(id){ $(id).classList.add("show"); }
+function closeModal(id){ $(id).classList.remove("show"); }
 function askConfirm(text, yes){
   $("confirmText").textContent = text; openModal("confirmModal");
   $("confirmYes").onclick = () => { closeModal("confirmModal"); yes(); };
   $("confirmNo").onclick = () => closeModal("confirmModal");
 }
-
 let actx;
 function chime(win){
   try{
@@ -521,12 +481,11 @@ function chime(win){
       const o = actx.createOscillator(), g = actx.createGain();
       o.type = "triangle"; o.frequency.value = f;
       const t0 = actx.currentTime + i*0.11;
-      g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(win?0.25:0.12,t0+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t0+(win?0.5:0.22));
+      g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(win?0.25:0.1,t0+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t0+(win?0.5:0.2));
       o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0+0.6);
     });
   }catch(e){}
 }
-
 function showWin(){
   if (!view.result) return;
   $("winName").textContent = nameOf(view.result.team) + " فاز!";
@@ -545,7 +504,7 @@ function showWin(){
 }
 function hideWin(){ $("win").classList.remove("show"); $("confetti").style.display = "none"; }
 
-/* ================= منطق الجولة ================= */
+/* ===== الجولة ===== */
 function buildRecord(){
   const r = {};
   for (const t of [1,2]){
@@ -559,40 +518,32 @@ function buildRecord(){
 }
 function validate(){
   for (const t of [1,2]){
-    const I = inputs[t], n = nameOf(t);
+    const I = inputs[t], n = nameOf(t), dz = isDoubleZero(I.nil, I.ex);
     if (I.nil !== "none" && !I.nilS) return "حدد إذا الصفر الأول لـ " + n + " نجح أو فشل";
     if (I.ex !== "none" && !I.exS) return "حدد إذا الصفر الثاني لـ " + n + " نجح أو فشل";
-    if (!isDoubleZero(I.nil, I.ex) && I.bid === "") return "اختر طلب " + n;
-    if (!isDoubleZero(I.nil, I.ex) && I.tricks === "") return "اختر إنجاز " + n;
+    if (!dz && I.bid === "") return "اختر طلب " + n;
+    if (!dz && I.tricks === "") return "اختر إنجاز " + n;
   }
   const sum = (Number(inputs[1].tricks)||0) + (Number(inputs[2].tricks)||0);
   if (sum !== 13) return "مجموع اللفات لازم يكون 13 (هلأ " + sum + ")";
   return null;
 }
-
 function calculateRound(){
-  if (view.result){ toast("اللعبة خلصت. اضغط رجوع للتعديل أو ابدأ لعبة جديدة", true); say("اللعبة خلصت"); return; }
+  if (view.result){ toast("اللعبة خلصت. اضغط رجوع للتعديل أو ابدأ لعبة جديدة", true); return; }
   const err = validate();
-  if (err){ toast(err, true); say(err); return; }
+  if (err){ toast(err, true); return; }
   const wasOT = view.overtime;
   state.rounds.push(buildRecord());
   save(); blankInputs(); render();
-  const c = document.querySelector(".board"); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash");
-  const last = view.rows[view.rows.length-1];
-  if (view.result){
-    showWin();
-    say("مبروك! " + nameOf(view.result.team) + " فاز. النتيجة " + state.name1 + " " + view.t1 + "، و" + state.name2 + " " + view.t2);
-  } else {
+  const b = document.querySelector(".board"); b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash");
+  window.scrollTo({ top:0, behavior:"smooth" });
+  if (view.result) showWin();
+  else {
     chime(false);
-    let msg = state.name1 + " " + view.t1 + "، " + state.name2 + " " + view.t2;
-    if (last.pen1) msg += ". عقوبة باغز على " + state.name1;
-    if (last.pen2) msg += ". عقوبة باغز على " + state.name2;
-    if (view.overtime && !wasOT){ msg += ". تعادل تام، في جولة إضافية"; toast("تعادل بالنقاط والباغز: جولة إضافية"); }
+    if (view.overtime && !wasOT) toast("تعادل بالنقاط والباغز: جولة إضافية");
     else toast("تم تسجيل الجولة ✓");
-    say(msg);
   }
 }
-
 function undoRound(){
   if (!state.rounds.length){ toast("ما في جولة لترجع لها"); return; }
   const r = state.rounds.pop(); save(); hideWin();
@@ -604,11 +555,8 @@ function undoRound(){
     I.tricks = String(r["tricks"+t]);
   }
   render();
-  toast("رجعنا جولة، القيم بالحقول للتعديل");
+  toast("رجعنا جولة، القيم رجعت للتعديل");
 }
-
-function clearInputs(){ blankInputs(); renderInputs(); }
-
 function zeroTag(type, st){
   if (type === "none") return "";
   return (type === "blind" ? "أعمى" : "صفر") + (st === "success" ? " ✓" : " ✗");
@@ -629,7 +577,6 @@ function showHistory(){
   $("histContent").innerHTML = h + "</table>";
   openModal("histModal");
 }
-
 function startGame(){
   state.name1 = ($("startName1").value||"").trim() || "الفريق 1";
   state.name2 = ($("startName2").value||"").trim() || "الفريق 2";
@@ -647,385 +594,15 @@ function newGame(){
   else reset();
 }
 
-/* ================= الصوت: القراءة ================= */
-let speaking = false;
-function arVoice(){
-  const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
-  return vs.find(v => /^ar/i.test(v.lang) && /premium|enhanced|google/i.test(v.name)) || vs.find(v => /^ar/i.test(v.lang));
-}
-function cmdOpen(){ return $("cmdbar").classList.contains("show"); }
-function say(text){
-  if (cmdOpen()){ setHint("🔈 " + text); afterSpeech(); return; }
-  if (!state.settings.speak || !("speechSynthesis" in window)) { afterSpeech(); return; }
-  try{
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "ar-SA"; const v = arVoice(); if (v) u.voice = v; u.rate = 1.02;
-    speaking = true;
-    let done = false;
-    const finish = () => { if (done) return; done = true; clearTimeout(safety); speaking = false; afterSpeech(); };
-    const safety = setTimeout(finish, 1500 + text.length * 85);
-    u.onend = u.onerror = finish;
-    speechSynthesis.speak(u);
-  }catch(e){ speaking = false; afterSpeech(); }
-}
-if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {};
-
-/* ================= الصوت: الأوامر ================= */
-function norm(s){
-  return String(s).toLowerCase()
-    .replace(/[\u064B-\u0652\u0640\u0670]/g, "")
-    .replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
-    .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
-    .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
-    .replace(/[.,!?؟،:;"'()\-_/]/g, " ")
-    .replace(/(\d+)/g, " $1 ")
-    .replace(/\s+/g, " ").trim();
-}
-const NUM = {
-  "واحد":1,"وحده":1,"واحده":1,"اثنين":2,"اتنين":2,"ثنين":2,"ثنتين":2,"تنين":2,"اثنان":2,"اثنتين":2,
-  "ثلاثه":3,"تلاته":3,"ثلاث":3,"تلات":3,"ثلاثة":3,"اربعه":4,"اربع":4,"اربعة":4,"خمسه":5,"خمس":5,
-  "سته":6,"ست":6,"سبعه":7,"سبع":7,"ثمانيه":8,"تمانيه":8,"ثماني":8,"ثمان":8,"تمن":8,"ثمنيه":8,"تمنيه":8,
-  "تسعه":9,"تسع":9,"عشره":10,"عشر":10,"احدعش":11,"حداش":11,"حدعش":11,"احدعشر":11,"احداش":11,"حدعشر":11,
-  "اثنعش":12,"اطنعش":12,"اتناشر":12,"طنعش":12,"اثنعشر":12,"اتنعش":12,"اثناعشر":12,
-  "ثلطعش":13,"تلطعش":13,"تلتاشر":13,"ثلاثطعش":13,"تلتطعش":13,"ثلثطعش":13,"ثلاثعشر":13
-};
-const PHRASES = [
-  ["احد عشر","11"],["حادي عشر","11"],["اثنا عشر","12"],["اثني عشر","12"],["اثنين عشر","12"],["ثلاثه عشر","13"],["ثلاث عشر","13"],["تلات عشر","13"],
-  ["سجل اللعبه","#history"],["سجل الجولات","#history"],["لعبه جديده","#new"],["سجل الجوله","#calc"],["خلصت الجوله","#calc"],["كم النتيجه","#score"],["قديش النتيجه","#score"],
-  ["الصفر الثاني","صفر2"],["الصفر التاني","صفر2"],["صفر ثاني","صفر2"],["صفر تاني","صفر2"],["الصفر الثانيه","صفر2"],
-  ["الصفر الاول","صفر1"],["صفر اول","صفر1"],["الصفر الاولاني","صفر1"],
-  ["ما اخد ولا لفه","اخد 0"],["ما اخذ ولا لفه","اخد 0"],["ما اخدو ولا لفه","اخد 0"],["ما اخدوا ولا لفه","اخد 0"],["ما اخد شي","اخد 0"],["ما اخذ شي","اخد 0"],["ما اخدو شي","اخد 0"],["ما اخدوا شي","اخد 0"],["ما اخد ولا شي","اخد 0"],["ما اخذ ولا شي","اخد 0"],["ما جاب شي","اخد 0"],["ما جابو شي","اخد 0"],["ولا لفه","اخد 0"],["صفر لفات","اخد 0"],["صفر لفه","اخد 0"],["0 لفات","اخد 0"],["ولا وحده","اخد 0"],["ولا شي","اخد 0"],["ولا اشي","اخد 0"],
-  ["صفر اعمى","صفر عمى"],["صفر اعمي","صفر عمى"]
-];
-const BID = new Set(["طلبات","الطلبات","طلب","طالب","طلبو","طلبوا","طلبنا","طلبت","بطلب","طالبين","الطلب","طلبه"]);
-const TRK = new Set(["انجازات","الانجازات","اللفه","حقق","حققو","حققوا","حققنا","طلع","طلعو","طلعوا","معه","معو","معهم","معن","معنا","معهن","خذ","خدو","خذو","سحب","سحبو","سحبوا","قش","قشو","قشوا","ربح","ربحو","ربحوا","انجزنا","انجزت","جابت","اخذ","اخد","اخذو","اخدو","اخذوا","اخدوا","اخدنا","اخذنا","اخدت","اخذت","جاب","جابو","جابوا","جبنا","انجز","انجزو","انجزوا","الانجاز","انجاز",
-  "عمل","عملو","عملوا","عملنا","لم","لمو","لموا","لمنا","لفات","لفه","اللفات","اكل","اكلو","اكلوا","اكلنا","ماخد","ماخذ","جمع","جمعو"]);
-const BLIND = new Set(["عمى","اعمى","اعمي","عمياني","عميان","بلايند","blind","مغمض","غميضه"]);
-const SUCC = new Set(["نجح","ناجح","نجحو","نجحوا","نجحت","نجحنا","زبط","ظبط","ضبط","ركب","صح","مضبوط","سليم","نجاح"]);
-const FAIL = new Set(["فشل","فاشل","فشلو","فشلوا","فشلت","خسر","خسرو","انكسر","كسر","انكسرو","انضرب","ضرب","طار","وقع","خربان","خرب","انحرق"]);
-const CMD = { "احسب":"calc","احسبها":"calc","حساب":"calc","اعتمد":"calc","احسبلي":"calc",
-  "رجوع":"undo","ارجع":"undo","تراجع":"undo","الغي":"undo","الغاء":"undo",
-  "امسح":"clear","فرغ":"clear","نظف":"clear","مسح":"clear",
-  "النتيجه":"score","نتيجه":"score","قديش":"score","السكور":"score","سكور":"score",
-  "وقف":"stop","اسكت":"stop","اوقف":"stop","ستوب":"stop",
-  "مساعده":"help","الاوامر":"help","شرح":"help" };
-
-function numOf(w){
-  if (/^\d+$/.test(w)) return Number(w);
-  return Object.prototype.hasOwnProperty.call(NUM, w) ? NUM[w] : null;
-}
-function known(w){
-  return numOf(w) !== null || BID.has(w) || TRK.has(w) || BLIND.has(w) || SUCC.has(w) || FAIL.has(w) || CMD[w] || w === "صفر" || /^@[12]$/.test(w);
-}
-
-function lev(a,b){
-  const m=a.length,n=b.length; if(Math.abs(m-n)>2) return 9;
-  let prev=Array.from({length:n+1},(_,j)=>j);
-  for(let i=1;i<=m;i++){ const cur=[i]; for(let j=1;j<=n;j++) cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); prev=cur; }
-  return prev[n];
-}
-function fuzzyTeam(w){
-  for (const t of [1,2]){
-    const words = norm(nameOf(t)).split(" ").filter(x => x.length >= 3);
-    for (const nw of words){
-      const lim = nw.length >= 6 ? 2 : 1;
-      for (const cand of [w, w.replace(/^(و|ل|ول|ف)/,"")]){
-        if (cand.length >= 3 && lev(cand, nw) <= lim) return "@" + t;
-      }
-    }
-  }
-  return null;
-}
-function parseVoice(raw){
-  let text = " " + norm(raw) + " ";
-  const rep = (a, b) => { ["", "و", "ل", "ول", "ف"].forEach(pre => { text = text.split(" " + pre + a + " ").join(" " + b + " "); }); };
-  PHRASES.forEach(p => rep(p[0], p[1]));
-  // الفرق: بالأسماء أولًا (الأطول قبل)
-  const teamWords = [
-    [norm(state.name1), "@1"], [norm(state.name2), "@2"],
-    ["الفريق الاول","@1"],["فريق الاول","@1"],["فريق واحد","@1"],["الفريق 1","@1"],["فريق 1","@1"],["فريق رقم 1","@1"],
-    ["الفريق الثاني","@2"],["الفريق التاني","@2"],["فريق الثاني","@2"],["فريق التاني","@2"],["فريق اثنين","@2"],["فريق اتنين","@2"],["الفريق 2","@2"],["فريق 2","@2"],["فريق رقم 2","@2"],
-    ["الاول","@1"],["الاولاني","@1"],["الاولى","@1"],["اول","@1"],
-    ["الثاني","@2"],["التاني","@2"],["الثانيه","@2"],["التانيه","@2"],["التانيين","@2"],["ثاني","@2"],["تاني","@2"]
-  ].filter(x => x[0]).sort((a,b) => b[0].length - a[0].length);
-  teamWords.forEach(p => rep(p[0], p[1]));
-
-  const toks = text.trim().split(" ").filter(Boolean).map(w => {
-    if (known(w)) return w;
-    if (w.length > 2 && (w[0] === "و" || w[0] === "ف") && known(w.slice(1))) return w.slice(1);
-    if (w.length > 2 && w[0] === "ل" && w.slice(1).startsWith("@")) return w.slice(1);
-    return fuzzyTeam(w) || w;
-  });
-
-  const res = { 1:{bare:[],status:[]}, 2:{bare:[],status:[]}, free:[], cmds:[], score:0 };
-  let team = null, expect = null, mode = null;
-  const zc = {1:0,2:0}, lastSlot = {1:null,2:null};
-  // إذا بلّش الكلام بصفر بدون فريق ("الصفر التاني لسامي نجح")، نأجل الصفر لحد ما يجي اسم الفريق
-  let pendingZero = [];
-
-  for (let i = 0; i < toks.length; i++){
-    const w = toks[i], next = toks[i+1] || "";
-    if ((w === "سجل" || w === "سجلها" || w === "ثبت" || w === "ثبتها") && i === toks.length - 1){ res.cmds.push("calc"); res.score++; continue; }
-    if (w === "@1" || w === "@2"){
-      team = +w[1];
-      if (pendingZero.length){ pendingZero.forEach(fn => fn(team)); pendingZero = []; }
-      continue;
-    }
-    if (w[0] === "#"){ res.cmds.push(w.slice(1)); res.score++; continue; }
-    if (CMD[w]){ res.cmds.push(CMD[w]); res.score++; continue; }
-
-    const isZeroWord = (w === "صفر" || w === "صفر1" || w === "صفر2");
-    let n = numOf(w);
-    // "صفر" بعد كلمة إنجاز = رقم صفر، إلا إذا بعدها نجح/فشل/أعمى
-    const zeroAsNum = w === "صفر" && (expect === "tricks" || mode === "tricks") && !(SUCC.has(next) || FAIL.has(next) || BLIND.has(next));
-    if (zeroAsNum) n = 0;
-
-    if (n !== null && (!isZeroWord || zeroAsNum)){
-      if (n < 0 || n > 13){ expect = null; continue; }
-      if (!team){ res.free.push({ n, hint: expect || mode }); res.score++; expect = null; continue; }
-      const T = res[team];
-      if (expect === "bid"){ if (n>=1){ T.bid = n; res.score++; } }
-      else if (expect === "tricks"){ T.tricks = n; res.score++; }
-      else { T.bare.push({ n, hint: mode }); res.score++; }
-      expect = null; continue;
-    }
-    if (BID.has(w)){ expect = "bid"; mode = "bid"; continue; }
-    if (TRK.has(w)){ expect = "tricks"; mode = "tricks"; continue; }
-
-    if (isZeroWord){
-      const doZero = tm => {
-        const slot = w === "صفر1" ? "nil" : w === "صفر2" ? "ex" : (zc[tm] === 0 ? "nil" : "ex");
-        zc[tm]++; res[tm][slot] = res[tm][slot] || "zero"; lastSlot[tm] = slot; res.score++;
-      };
-      if (team) doZero(team); else pendingZero.push(doZero);
-      expect = null; continue;
-    }
-    if (BLIND.has(w)){
-      const fn = tm => { const s = lastSlot[tm] || "nil"; res[tm][s] = "blind"; lastSlot[tm] = s; res.score++; };
-      if (team) fn(team); else pendingZero.push(fn);
-      continue;
-    }
-    if (SUCC.has(w) || FAIL.has(w)){
-      const st = SUCC.has(w) ? "success" : "fail";
-      const fn = tm => { res[tm].status.push([lastSlot[tm] || "auto", st]); res.score++; };
-      if (team) fn(team); else pendingZero.push(fn);
-      continue;
-    }
-  }
-  return res;
-}
-
-function applyVoice(res){
-  const said = [];
-  if (res.cmds.includes("clear")) blankInputs();
-  // أرقام بدون اسم فريق: "ستة وسبعة" ← الأول ثم التاني
-  const f = res.free;
-  if (f.length){
-    const needBids = inputs[1].bid === "" && inputs[2].bid === "";
-    const hint = f[0].hint || (needBids ? "bid" : "tricks");
-    if (f.length >= 2){
-      if (hint === "bid"){ if (res[1].bid === undefined) res[1].bid = f[0].n; if (res[2].bid === undefined) res[2].bid = f[1].n; }
-      else { if (res[1].tricks === undefined) res[1].tricks = f[0].n; if (res[2].tricks === undefined) res[2].tricks = f[1].n; }
-    } else if (hint === "tricks" && res[1].tricks === undefined) res[1].tricks = f[0].n;
-  }
-  for (const t of [1,2]){
-    const T = res[t], I = inputs[t], bits = [];
-    if (T.nil){ setField(t, "nil", T.nil === "blind" ? "blind" : (I.nil === "none" ? "nil" : I.nil)); bits.push(I.nil === "blind" ? "صفر أعمى" : "صفر"); }
-    if (T.ex){ setField(t, "ex", T.ex === "blind" ? "blind" : (I.ex === "none" ? "yes" : I.ex)); bits.push(I.ex === "blind" ? "صفر تاني أعمى" : "صفر تاني"); }
-    for (let [slot, st] of T.status){
-      if (slot === "auto"){
-        slot = (I.nil !== "none" && !I.nilS) ? "nil" : (I.ex !== "none" && !I.exS) ? "ex" : "nil";
-      }
-      if (I[slot] === "none") setField(t, slot, slot === "nil" ? "nil" : "yes");
-      setField(t, slot + "S", st);
-      bits.push((slot === "ex" ? "الصفر التاني " : "الصفر ") + (st === "success" ? "نجح" : "فشل"));
-    }
-    const dz = isDoubleZero(I.nil, I.ex);
-    let bid = T.bid, tricks = T.tricks;
-    if (T.bare.length){
-      const x = T.bare[T.bare.length-1];
-      if (bid === undefined && tricks === undefined && T.bare.length >= 2 && !dz){ bid = T.bare[0].n; tricks = T.bare[1].n; }
-      else if (x.hint === "bid" && !dz && bid === undefined && x.n >= 1) bid = x.n;
-      else if (x.hint === "tricks" && tricks === undefined) tricks = x.n;
-      else if (bid === undefined && !dz && I.bid === "" && x.n >= 1) bid = x.n;
-      else if (tricks === undefined) tricks = x.n;
-    }
-    if (bid !== undefined && !dz){ setField(t, "bid", String(bid)); bits.push("طلب " + bid); }
-    if (tricks !== undefined){ setField(t, "tricks", String(tricks)); bits.push("أخد " + tricks); }
-    if (bits.length) said.push(nameOf(t) + ": " + bits.join("، "));
-  }
-  renderInputs();
-  return said;
-}
-
-/* التعرّف على الكلام */
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null, listening = false, wantListen = false, bubbleTimer, autoStart = false;
-
-function showBubble(heard, got, keep, ms){
-  if (cmdOpen() && got){ setHint("✓ " + got); }
-  $("heard").textContent = heard; $("got").textContent = got || "";
-  $("bubble").classList.add("show");
-  clearTimeout(bubbleTimer);
-  if (!keep) bubbleTimer = setTimeout(() => $("bubble").classList.remove("show"), ms || 4500);
-}
-function updateMic(){ $("micBtn").classList.toggle("live", listening); }
-
-let gotFinal = false, lastInterim = "", recWatch = null;
-function getRec(){
-  if (rec) return rec;
-  rec = new SR();                       // نسخة وحدة بس، سفاري ما بيحب أكثر من وحدة
-  rec.interimResults = true; rec.maxAlternatives = 4; rec.continuous = false;
-  rec.onstart = () => {
-    listening = true; updateMic(); showBubble("🎙️ عم اسمعك…", "", true);
-    clearTimeout(recWatch);
-    recWatch = setTimeout(() => { try{ rec && rec.stop(); }catch(_){} }, 15000);
-  };
-  rec.onresult = e => {
-    let interim = "";
-    for (let i = e.resultIndex; i < e.results.length; i++){
-      const r = e.results[i];
-      if (r.isFinal){ if (!gotFinal){ gotFinal = true; handleSpeech(Array.from(r).map(a => a.transcript)); } }
-      else interim += r[0].transcript;
-    }
-    if (interim){ lastInterim = interim; showBubble("🎙️ " + interim, "", true); }
-  };
-  rec.onerror = e => {
-    if (e.error === "not-allowed" || e.error === "service-not-allowed"){
-      wantListen = false;
-      if (autoStart) showBubble("المتصفح وقّف المايك. اضغط 🎤 وكمّل", "");
-      else toast("اسمح للصفحة تستخدم المايكروفون من إعدادات المتصفح", true);
-    }
-    else if (e.error === "no-speech"){ if (!wantListen) showBubble("ما سمعت شي، اضغط 🎤 وجرّب كمان", ""); }
-    else if (e.error === "network"){ toast("التعرّف على الصوت بدو إنترنت", true); wantListen = false; }
-  };
-  rec.onend = () => {
-    clearTimeout(recWatch);
-    // سفاري أحيانًا بيسكّر بدون نتيجة نهائية: منستعمل آخر شي سمعه
-    if (!gotFinal && lastInterim.trim()){ gotFinal = true; handleSpeech([lastInterim]); }
-    listening = false; updateMic();
-    if (wantListen && !speaking) setTimeout(() => { if (wantListen && !listening && !speaking) autoRestart(); }, 300);
-    else if (!wantListen && $("heard").textContent.indexOf("🎙️") === 0) setTimeout(() => { if (!listening) $("bubble").classList.remove("show"); }, 1500);
-  };
-  return rec;
-}
-function startRec(){
-  if (listening) return;
-  gotFinal = false; lastInterim = "";
-  if (window.speechSynthesis) speechSynthesis.cancel();
-  const r = getRec();
-  r.lang = state.settings.lang;
-  try{
-    r.start();
-  }catch(e){
-    // كان لسا شغال من قبل: نوقفه ونعيد
-    try{ r.abort(); }catch(_){}
-    setTimeout(() => { try{ r.start(); }catch(e2){
-      listening = false; updateMic();
-      showBubble("المايك علق. اضغط 🎤 مرة تانية", "");
-      rec = null;                                   // المرة الجاية منعمل واحد جديد
-    } }, 350);
-  }
-  // حارس: إذا ما بلّش خلال 3 ثواني أو علق أكثر من 15 ثانية
-  clearTimeout(recWatch);
-  recWatch = setTimeout(() => {
-    if (!listening){ try{ r.abort(); }catch(_){} rec = null; wantListen = false; updateMic(); showBubble("المايك ما اشتغل. اضغط 🎤 كمان مرة", ""); }
-  }, 3000);
-}
-function autoRestart(){ autoStart = true; startRec(); autoStart = false; }
-function afterSpeech(){ if (wantListen && !listening) setTimeout(() => { if (wantListen && !listening && !speaking) autoRestart(); }, 400); }
-
-const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-function voiceMode(){ return state.settings.mode || (IS_IOS || !SR ? "keyboard" : "web"); }
-let cmdTimer = null, cmdDone = 0;
-function openCmd(){
-  const bar = $("cmdbar"), inp = $("cmdIn");
-  bar.classList.add("show"); $("micBtn").classList.add("live");
-  inp.value = ""; cmdDone = 0; setHint(""); inp.focus();
-}
-function setHint(t){ $("cmdHint").textContent = t || "احكي مثلًا: «أحمد طلب أربعة، سامي طلب خمسة» · بيتنفذ لحاله لما توقف حكي"; }
-function closeCmd(){
-  $("cmdbar").classList.remove("show"); $("micBtn").classList.remove("live");
-  clearTimeout(cmdTimer); $("cmdIn").blur();
-}
-function submitCmd(force){
-  clearTimeout(cmdTimer);
-  const inp = $("cmdIn"), all = inp.value;
-  if (all.length < cmdDone) cmdDone = 0;           // النص انمسح أو انعدّل
-  const v = all.slice(cmdDone).trim();
-  if (!v) return;
-  cmdDone = all.length;                             // ما منمسح النص لحتى ما يوقف الإملاء
-  handleSpeech([v]);
-  if (force && all.length > 200){ inp.value = ""; cmdDone = 0; }
-}
-function micToggle(){
-  if (voiceMode() === "keyboard"){
-    if ($("cmdbar").classList.contains("show")) closeCmd(); else openCmd();
-    return;
-  }
-  if (!SR){ toast("متصفحك ما بيدعم الأوامر الصوتية. جرّب Safari أو Chrome", true); return; }
-  if (!window.isSecureContext){ toast("الأوامر الصوتية بتشتغل بس إذا انفتحت الصفحة عبر https", true); return; }
-  if (listening){
-    wantListen = false; try{ rec && rec.abort(); }catch(e){} listening = false; updateMic();
-    $("bubble").classList.remove("show"); return;
-  }
-  if (window.speechSynthesis) speechSynthesis.cancel();
-  wantListen = !!state.settings.handsFree; updateMic();
-  startRec();
-}
-
-function handleSpeech(alts){
-  // نختار الاحتمال اللي فهمنا منه أكثر شي
-  let best = null, bestText = alts[0] || "";
-  for (const a of alts){ const p = parseVoice(a); if (!best || p.score > best.score){ best = p; bestText = a; } }
-  if (!best || best.score === 0){
-    showBubble("«" + bestText + "»", "ما فهمت. جرّب مثلًا: " + state.name1 + " أخد ستة", false, 9000);
-    say("ما فهمت، عيد مرة تانية"); return;
-  }
-  const cmds = best.cmds;
-  if (cmds.includes("stop")){ wantListen = false; try{ rec && rec.abort(); }catch(e){} updateMic(); showBubble("«" + bestText + "»", "وقفت الاستماع"); return; }
-  const said = applyVoice(best);
-  showBubble("«" + bestText + "»", said.join(" · ") || "", false, 7000);
-  const spoken = said.length ? said.join(". ") : "";
-  if (cmds.includes("undo")){ undoRound(); say("رجعنا جولة"); return; }
-  if (cmds.includes("calc")){ calculateRound(); return; }
-  if (cmds.includes("score")){
-    const lead = view.t1 === view.t2 ? "متعادلين" : (view.t1 > view.t2 ? state.name1 : state.name2) + " متقدم";
-    say(state.name1 + " " + view.t1 + "، " + state.name2 + " " + view.t2 + ". " + lead); return;
-  }
-  if (cmds.includes("history")){ showHistory(); afterSpeech(); return; }
-  if (cmds.includes("help")){ openModal("helpModal"); afterSpeech(); return; }
-  if (cmds.includes("new")){ newGame(); afterSpeech(); return; }
-  if (cmds.includes("clear") && !spoken){ say("فرّغت الإدخالات"); return; }
-  if (spoken) say(spoken); else afterSpeech();
-}
-
-/* ================= الأحداث ================= */
-buildPanels();
+/* ===== الأحداث ===== */
+buildEntry();
 $("calcBtn").onclick = calculateRound;
 $("undoBtn").onclick = undoRound;
-$("micBtn").onclick = micToggle;
 $("histBtn").onclick = showHistory;
-$("menuBtn").onclick = () => { syncSettings(); openModal("menuModal"); };
-$("speakBtn").onclick = () => { state.settings.speak = !state.settings.speak; save(); render(); if (!state.settings.speak && window.speechSynthesis) speechSynthesis.cancel(); toast(state.settings.speak ? "قراءة النتيجة شغالة" : "قراءة النتيجة مطفية"); };
-$("mClear").onclick = () => { clearInputs(); closeModal("menuModal"); };
+$("menuBtn").onclick = () => openModal("menuModal");
+$("mClear").onclick = () => { blankInputs(); renderInputs(); closeModal("menuModal"); };
 $("mHelp").onclick = () => { closeModal("menuModal"); openModal("helpModal"); };
 $("mNew").onclick = () => { closeModal("menuModal"); newGame(); };
-function syncSettings(){
-  $("swSpeak").classList.toggle("on", state.settings.speak);
-  $("swHands").classList.toggle("on", state.settings.handsFree);
-  $("langSel").value = state.settings.lang;
-  $("modeSel").value = voiceMode();
-}
-$("swSpeak").onclick = () => { state.settings.speak = !state.settings.speak; save(); syncSettings(); render(); };
-$("swHands").onclick = () => { state.settings.handsFree = !state.settings.handsFree; save(); syncSettings(); };
-$("langSel").onchange = e => { state.settings.lang = e.target.value; save(); };
-$("modeSel").onchange = e => { state.settings.mode = e.target.value; save(); };
-$("cmdIn").addEventListener("input", () => { clearTimeout(cmdTimer); cmdTimer = setTimeout(submitCmd, 1800); });
-$("cmdIn").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); submitCmd(true); } });
-$("cmdGo").onclick = () => { submitCmd(true); $("cmdIn").focus(); };
-$("cmdClose").onclick = closeCmd;
 $("startBtn").onclick = startGame;
 $("startName1").onkeydown = e => { if (e.key === "Enter") $("startName2").focus(); };
 $("startName2").onkeydown = e => { if (e.key === "Enter") startGame(); };
@@ -1040,8 +617,7 @@ load();
 blankInputs();
 render();
 if (!state.started) openModal("startModal");
-
-window.__bastoni = { parseVoice, applyVoice, handleSpeech, inputs: () => inputs, state: () => state, view: () => view };
+window.__bastoni = { inputs: () => inputs, state: () => state, view: () => view };
 })();
 </script>
 </body>
