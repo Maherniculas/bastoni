@@ -27,6 +27,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
+html,body{overflow-x:hidden;max-width:100%}
 html,body{margin:0}
 body{
   min-height:100vh;color:var(--text);
@@ -44,6 +45,12 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;pad
 button:active{transform:scale(.96)}
 .app{position:relative;z-index:1;max-width:480px;margin:auto;padding:0 calc(10px + env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
 
+/* تطبيق الشاشة الرئيسية: مسافة إضافية عاليمين بعيد عن عمود النظام */
+@media (display-mode: standalone){
+  .app{padding-right:calc(24px + env(safe-area-inset-right))}
+  .head{margin-right:-24px;padding-right:24px}
+  .dock{padding-right:calc(24px + env(safe-area-inset-right))}
+}
 /* الرأس الثابت */
 .head{position:sticky;top:0;z-index:40;margin:0 -10px 10px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;
   background:rgba(6,16,14,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
@@ -54,7 +61,7 @@ button:active{transform:scale(.96)}
 .pill{font-size:12px;font-weight:800;color:var(--gold);background:rgba(245,196,81,.1);border:1px solid rgba(245,196,81,.25);padding:2px 10px;border-radius:999px}
 .icon-btn{width:36px;height:36px;border-radius:12px;background:var(--glass);border:1px solid var(--line);display:grid;place-items:center;font-size:17px}
 
-.board{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .team{position:relative;border-radius:18px;padding:8px 10px;text-align:center;overflow:hidden;
   background:linear-gradient(180deg,var(--soft),rgba(255,255,255,.02));border:1px solid var(--edge)}
 .t1{--c:var(--t1);--soft:var(--t1-soft);--ink:var(--t1-ink);--edge:rgba(47,211,230,.3)}
@@ -83,19 +90,20 @@ button:active{transform:scale(.96)}
 .banner:empty{display:none}
 
 /* الإدخال: الفريقين جنب بعض */
-.entry{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.entry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.col{min-width:0}
 .col{border-radius:18px;padding:10px 8px;background:var(--glass);border:1px solid var(--line);border-top:3px solid var(--c)}
 .col h3{margin:0 0 6px;text-align:center;font-size:15px;font-weight:900;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lbl{font-size:12px;font-weight:800;color:var(--muted);text-align:center;margin:8px 0 4px}
 .stepper{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:4px}
-.stepper button.pm{width:38px;height:40px;border-radius:11px;background:rgba(255,255,255,.06);font-size:22px;font-weight:900;flex:none}
-.stepper .val{flex:1;height:40px;border-radius:11px;font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--muted)}
+.stepper button.pm{width:clamp(28px,9vw,38px);height:40px;border-radius:11px;background:rgba(255,255,255,.06);font-size:22px;font-weight:900;flex:none}
+.stepper .val{flex:1;min-width:0;height:40px;border-radius:11px;font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--muted)}
 .stepper .val.set{color:var(--ink);background:var(--c)}
 .stepper.disabled{opacity:.3;pointer-events:none}
 .stepper .val.auto{background:transparent;color:var(--c);outline:2px dashed var(--c);outline-offset:-2px}
 .autonote{min-height:16px;text-align:center;font-size:11px;font-weight:800;color:var(--c);opacity:.85;margin-top:3px}
-.zrow{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px}
-.zbtn{height:36px;border-radius:11px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap}
+.zrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:6px}
+.zbtn{min-width:0;overflow:hidden;text-overflow:ellipsis;height:36px;border-radius:11px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap}
 .zbtn.on{background:var(--c);color:var(--ink);border-color:transparent}
 .zbtn.ok{background:var(--ok);color:#03200f;border-color:transparent}
 .zbtn.bad{background:var(--bad);color:#2b0306;border-color:transparent}
@@ -227,7 +235,6 @@ tr.ignored td{opacity:.4}
   <div class="editbar" id="editBar"><span id="editTxt"></span><button class="del" id="editDel">حذف الجولة</button><button id="editCancel">إلغاء</button></div>
   <div class="entry" id="entry"></div>
   <div class="sum" id="sum">مجموع اللفات 0 / 13</div>
-  <div class="tip">اضغط على الرقم لتختار مباشرة، أو استعمل − و + · إنجاز الفريق التاني بيتحسب لحاله</div>
 </div>
 
 <div class="dock"><div class="dock-in">
