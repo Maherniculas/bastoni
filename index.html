@@ -462,7 +462,7 @@ let GAME = (function(){ try{ return localStorage.getItem("cards_game") || "basto
 if (!["bastoni","t61","t41","trix"].includes(GAME)) GAME = "bastoni";
 const keyOf = g => g === "t61" ? "t61_game_v1" : g === "t41" ? "t41_game_v1" : g === "trix" ? "trix_game_v1" : "bastoni_game_v2";
 const GAMES = { bastoni:{ name:"بستوني", suit:"♠" }, t61:{ name:"طرنيب 61", suit:"♥" }, t41:{ name:"طرنيب 41", suit:"♦" }, trix:{ name:"تريكس", suit:"♣" } };
-const freshState = () => ({ name1:"الفريق 1", name2:"الفريق 2", rounds:[], started:false, players:["","","",""], firstDealer:0, mode:"ind" });
+const freshState = () => ({ name1:"الفريق 1", name2:"الفريق 2", rounds:[], started:false, players:["","","",""], firstDealer:0, mode:"ind", skips:[] });
 let state = freshState();
 let inputs, autoFilled, view, editIdx = null;
 
@@ -479,7 +479,7 @@ function load(){
   try{
     const s = JSON.parse(localStorage.getItem(keyOf(GAME)));
     if (s && Array.isArray(s.rounds)){ state.name1 = s.name1 || state.name1; state.name2 = s.name2 || state.name2; state.rounds = s.rounds; state.started = !!s.started;
-      if (Array.isArray(s.players) && s.players.length === 4) state.players = s.players; state.firstDealer = s.firstDealer || 0; state.mode = s.mode || "ind"; }
+      if (Array.isArray(s.players) && s.players.length === 4) state.players = s.players; state.firstDealer = s.firstDealer || 0; state.mode = s.mode || "ind"; state.skips = Array.isArray(s.skips) ? s.skips : []; }
   }catch(e){}
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -743,10 +743,11 @@ function buildEntryF(){
       <button class="pm" data-fi="${i}" data-ff="${f}" data-a="+1">+</button>
       <button class="val" id="F${f}V${i}" data-fi="${i}" data-ff="${f}" data-a="pad">—</button>
       <button class="pm" data-fi="${i}" data-ff="${f}" data-a="-1">−</button></div>`;
-  let h = `<div class="colF"><div class="fhead"><span>اللاعب</span><span>الطلب</span><span>النتيجة</span></div>`;
+  let h = `<div class="colF"><button class="btn" id="skipBtn" style="height:42px;margin:0 0 10px;font-size:14px"></button><div class="fhead"><span>اللاعب</span><span>الطلب</span><span>النتيجة</span></div>`;
   for (let i = 0; i < 4; i++) h += `<div class="frow t${i%2===0?1:2}"><div class="pn" id="Fn${i}"></div>${st(i,"bids")}<button class="zbtn mbtn" id="FM${i}" data-fm="${i}"></button></div>`;
   h += `</div>`;
   $("entryF").innerHTML = h;
+  $("skipBtn").onclick = skipDeal;
   $("entryF").addEventListener("click", e => {
     const m = e.target.closest("button[data-fm]");
     if (m){ const i = +m.dataset.fm; inputs.made[i] = inputs.made[i] === "y" ? "n" : "y"; renderInputs(); return; }
@@ -789,6 +790,9 @@ function openPadF(i, f){
   openModal("padModal");
 }
 function renderInputsF(){
+  const sb = $("skipBtn");
+  sb.style.display = hasPlayers() && !view.result ? "block" : "none";
+  if (hasPlayers()) sb.textContent = "🔄 ما مشيت · التوزيع لـ " + pname((dealerSeat() + 1) % 4);
   for (let i = 0; i < 4; i++){
     $("Fn"+i).textContent = pname(i);
     const el = $("FbidsV"+i), v = inputs.bids[i];
@@ -1088,7 +1092,16 @@ function render(){
 /* ===== الموزّع ===== */
 const hasPlayers = () => state.players.every(p => p && p.trim());
 const teamOfSeat = i => i % 2 === 0 ? 1 : 2;              // 1 و3 فريق أول، 2 و4 فريق تاني
-function dealerSeat(){ return (state.firstDealer + state.rounds.length) % 4; }
+function dealerSeat(){ return (state.firstDealer + state.rounds.length + (state.skips || []).length) % 4; }
+function skipDeal(){
+  if (!hasPlayers()){ toast("لازم أسماء اللاعبين", true); return; }
+  if (view.result) return;
+  const seat = dealerSeat();
+  state.skips = state.skips || [];
+  state.skips.push({ at: state.rounds.length, seat });
+  save(); render();
+  toast("🔄 " + pname(seat) + " فتّ وما مشيت · التوزيع هلأ على " + pname(dealerSeat()));
+}
 let pickSeat = 0;
 function playersBlock(box, title, pickLabel, seatNow){
   pickSeat = seatNow;
@@ -1341,6 +1354,11 @@ function loadRecord(r){
 }
 function undoRound(){
   if (editIdx !== null){ cancelEdit(); return; }
+  const sk = state.skips || [];
+  if (sk.length && sk[sk.length - 1].at === state.rounds.length){
+    const x = sk.pop(); save(); render();
+    toast("رجعنا: التوزيع رجع على " + pname(x.seat)); return;
+  }
   if (!state.rounds.length){ toast("ما في جولة لترجع لها"); return; }
   const r = state.rounds.pop(); save(); hideWin();
   loadRecord(r);
@@ -1404,6 +1422,8 @@ function showHistory(){
       return `<td><span dir="ltr" class="${d>0?"pos":d<0?"neg":""}">${d>0?"+":""}${d}</span> <span class="tot" dir="ltr">(${tot})</span>
         <span class="tag">طلب ${r["bid"+t]||"—"} · أخد ${r["tricks"+t]}</span>${tags?`<span class="tag">${tags}</span>`:""}${pen?`<span class="tag neg">باغز −${pen}</span>`:""}</td>`;
     };
+    const before = (state.skips || []).filter(x => x.at === i);
+    if (before.length) h += `<tr><td colspan="3" style="font-size:12px;color:var(--muted);text-align:center">🔄 ${before.map(x => esc(pname(x.seat))).join("، ")} فتّ وما مشيت</td></tr>`;
     h += `<tr><td class="n">${i+1}${row.overtime?'<span class="tag">إضافية</span>':""}<br><button class="hedit" data-i="${i}" aria-label="تعديل">✏️</button></td>${cell(1)}${cell(2)}</tr>`;
   });
   for (let i = v.rows.length; i < state.rounds.length; i++){
@@ -1428,7 +1448,7 @@ function namesFromPlayers(){
 function startGame(){
   if ((pickGame === "t41" || pickGame === "trix") && readPlayers($("startPlayers")).some(n => !n)){ toast(GAMES[pickGame].name + " بدها أسماء اللاعبين الأربعة", true); return; }
   if (pickGame !== GAME){ GAME = pickGame; state = freshState(); editIdx = null; blankInputs(); }
-  state.rounds = state.started ? state.rounds : [];
+  if (!state.started){ state.rounds = []; state.skips = []; }
   state.name1 = ($("startName1").value||"").trim() || "الفريق 1";
   state.name2 = ($("startName2").value||"").trim() || "الفريق 2";
   if (state.name1 === state.name2) state.name2 += " 2";
@@ -1440,7 +1460,7 @@ function startGame(){
 }
 function newGame(){
   const reset = () => {
-    state.rounds = []; state.started = false; editIdx = null; save(); hideWin(); blankInputs(); render();
+    state.rounds = []; state.skips = []; state.started = false; editIdx = null; save(); hideWin(); blankInputs(); render();
     $("startName1").value = state.name1 === "الفريق 1" ? "" : state.name1;
     $("startName2").value = state.name2 === "الفريق 2" ? "" : state.name2;
     playersBlock($("startPlayers"), "اللاعبين بالترتيب حول الطاولة · ⭐ اسم الفريق", "مين بيوزّع أول؟", 0);
@@ -1493,7 +1513,7 @@ $("mPlayers").onclick = () => {
 $("playersSave").onclick = () => {
   state.players = readPlayers($("midPlayers"));
   namesFromPlayers();
-  state.firstDealer = ((pickSeat - state.rounds.length) % 4 + 4) % 4;
+  state.firstDealer = ((pickSeat - state.rounds.length - (state.skips || []).length) % 4 + 8) % 4;
   save(); closeModal("playersModal"); render();
   if (hasPlayers()) toast("🃏 التوزيع على " + state.players[dealerSeat()]); else toast("لازم تكتب أسماء الأربعة", true);
 };
