@@ -265,6 +265,26 @@ body.g-t41 .team .name{display:none}
 body.g-t41 .team{padding-top:24px}
 body.g-t41 .team .crown{top:3px;inset-inline-start:50%;transform:translateX(50%)}
 
+/* مناف 💀 */
+body.manaf::before{opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110'%3E%3Ctext x='10' y='40' font-size='28'%3E💀%3C/text%3E%3Ctext x='62' y='95' font-size='28'%3E💀%3C/text%3E%3C/svg%3E")}
+#manafFx{display:none;margin-bottom:6px}
+#manafFx.on{display:block}
+#win.mfx .trophy{display:none}
+.sk-dance{font-size:120px;line-height:1;display:inline-block;animation:skdance .45s ease-in-out infinite alternate;filter:drop-shadow(0 0 24px rgba(245,196,81,.6))}
+@keyframes skdance{0%{transform:rotate(-18deg) translateY(0) scale(1)}100%{transform:rotate(18deg) translateY(-26px) scale(1.12)}}
+.sk-side{font-size:44px;display:inline-block;animation:skdance .45s ease-in-out infinite alternate-reverse;vertical-align:bottom}
+.smash{position:relative;width:220px;height:180px;margin:0 auto}
+.smash .half{position:absolute;left:50%;top:40px;font-size:120px;line-height:1;transform:translateX(-50%)}
+.smash .hl{clip-path:inset(0 50% 0 0);animation:splitL 3s ease-in infinite}
+.smash .hr{clip-path:inset(0 0 0 50%);animation:splitR 3s ease-in infinite}
+@keyframes splitL{0%,62%{transform:translateX(-50%)}40%,52%{transform:translateX(-50%) translateY(4px)}80%,100%{transform:translateX(-78%) translateY(50px) rotate(-35deg);opacity:.9}}
+@keyframes splitR{0%,62%{transform:translateX(-50%)}40%,52%{transform:translateX(-50%) translateY(4px)}80%,100%{transform:translateX(-22%) translateY(50px) rotate(35deg);opacity:.9}}
+.smash .stick{position:absolute;right:6px;top:-30px;width:18px;height:160px;border-radius:9px;background:linear-gradient(90deg,#7a3f12,#b8692a,#7a3f12);
+  transform-origin:50% 100%;animation:swing 3s ease-in infinite;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+@keyframes swing{0%,20%{transform:rotate(60deg)}32%{transform:rotate(-38deg)}40%{transform:rotate(30deg)}52%{transform:rotate(-38deg)}62%{transform:rotate(-38deg)}75%,100%{transform:rotate(60deg)}}
+.smash .boom{position:absolute;left:50%;top:20px;font-size:64px;transform:translateX(-50%) scale(0);animation:boom 3s infinite}
+@keyframes boom{0%,30%{transform:translateX(-50%) scale(0)}33%{transform:translateX(-50%) scale(1.2)}38%,50%{transform:translateX(-50%) scale(0)}53%{transform:translateX(-50%) scale(1.4)}60%,100%{transform:translateX(-50%) scale(0)}}
+
 /* وضع التعديل */
 .editbar{display:none;align-items:center;gap:8px;margin-bottom:8px;padding:8px 10px;border-radius:14px;
   background:rgba(245,196,81,.12);border:1px solid rgba(245,196,81,.45);font-weight:800;font-size:14px;color:var(--gold)}
@@ -444,6 +464,7 @@ tr.ignored td{opacity:.4}
 
 <div id="win">
   <canvas id="fw"></canvas>
+  <div id="manafFx"></div>
   <div class="trophy">🏆</div>
   <div class="wname" id="winName"></div>
   <div class="wsub" id="winSub"></div>
@@ -1034,6 +1055,7 @@ function renderInputs(){
 function applyGameUI(){
   for (const g of ["bastoni","t61","t41","trix"]) document.body.classList.toggle("g-" + g, GAME === g);
   document.body.classList.toggle("ind", GAME === "trix" && state.mode !== "team");
+  document.body.classList.toggle("manaf", manafSeat() >= 0);
   const gname = GAME === "trix" && state.mode === "low" ? "درزية" : GAMES[GAME].name;
   $("brandName").textContent = gname; $("brandSuit").textContent = GAMES[GAME].suit;
   document.title = "لوروب · " + gname;
@@ -1254,6 +1276,8 @@ function showWin(){
   $("winSub").textContent = GAME === "trix" ? [0,1,2,3].map(i => pname(i) + " " + view.p[i]).join("  ·  ") : state.name1 + " " + view.t1 + "  ·  " + state.name2 + " " + view.t2;
   $("winSub2").textContent = "بفارق " + (won - lose) + " نقطة بعد " + view.rows.length + " جولة" + (view.result.how === "bags" ? " · فاز بالباغز" : view.result.how === "overtime" ? " · بالجولة الإضافية" : view.result.how === "kaboot" ? " · كبوت من " + pname(view.result.player) + " 🔥" : view.result.how === "kabootFail" ? " · كبوت " + pname(view.result.player) + " انكسر" : "");
   if (GAME === "trix") $("winSub2").textContent = "بعد 20 لعبة" + (state.mode === "team" ? " · " + state.name1 + " " + view.t1 + " ضد " + state.name2 + " " + view.t2 : "");
+  const mx = manafFx(w);
+  if (mx) $("winSub2").textContent += mx.replace(/&[a-z#0-9]+;/g, "");
   $("win").classList.add("show");
   fireworks(color);
   playWinSound();
@@ -1266,6 +1290,23 @@ function showWin(){
   }
   c.style.display = "block";
   if (navigator.vibrate) navigator.vibrate([100,60,100,60,300]);
+}
+// مناف 💀 (بطرنيب 41 بس)
+function manafSeat(){
+  if (GAME !== "t41") return -1;
+  return (state.players || []).findIndex(n => (n || "").replace(/[\u064B-\u0652]/g, "").replace(/[أإآ]/g, "ا").includes("مناف"));
+}
+function manafFx(winTeam){
+  const seat = manafSeat(), fx = $("manafFx"), w = $("win");
+  fx.className = ""; fx.innerHTML = ""; w.classList.remove("mfx");
+  if (seat < 0) return "";
+  w.classList.add("mfx"); fx.className = "on";
+  if (teamOfSeat(seat) === winTeam){
+    fx.innerHTML = `<span class="sk-side">💀</span><span class="sk-dance">💀</span><span class="sk-side">💀</span>`;
+    return " · 💀 الجمجمة بترقص!";
+  }
+  fx.innerHTML = `<div class="smash"><span class="half hl">💀</span><span class="half hr">💀</span><span class="boom">💥</span><div class="stick"></div></div>`;
+  return " · 💀 " + esc(state.players[seat]) + " انكسر!";
 }
 function hideWin(){ $("win").classList.remove("show"); $("confetti").style.display = "none"; fwRun = false; stopWinSound(); }
 
