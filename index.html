@@ -41,60 +41,62 @@ body::before{ /* نقشة أوراق اللعب */
 }
 button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;padding:0}
 button:active{transform:scale(.97)}
-.app{position:relative;z-index:1;max-width:480px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 12px calc(110px + env(safe-area-inset-bottom))}
+.app{position:relative;z-index:1;max-width:480px;margin:auto;padding:0 12px calc(100px + env(safe-area-inset-bottom))}
 
 /* الرأس */
-.top{display:flex;align-items:center;gap:8px;margin:2px 2px 12px}
-.brand{flex:1;display:flex;align-items:center;gap:8px;font-weight:900;font-size:22px}
-.brand .suit{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:20px;
+.head{position:sticky;top:0;z-index:40;margin:0 -12px 10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;
+  background:rgba(6,16,14,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:8px;margin:0 2px 8px}
+.brand{flex:1;display:flex;align-items:center;gap:8px;font-weight:900;font-size:19px}
+.brand .suit{width:32px;height:32px;border-radius:12px;display:grid;place-items:center;font-size:20px;
   background:linear-gradient(145deg,var(--gold),var(--gold2));color:#2a1b00;box-shadow:0 6px 18px rgba(245,196,81,.25)}
 .pill{font-size:12px;font-weight:800;color:var(--gold);background:rgba(245,196,81,.1);border:1px solid rgba(245,196,81,.25);padding:3px 10px;border-radius:999px}
-.icon-btn{width:40px;height:40px;border-radius:13px;background:var(--glass);border:1px solid var(--line);display:grid;place-items:center;font-size:18px}
+.icon-btn{width:36px;height:36px;border-radius:13px;background:var(--glass);border:1px solid var(--line);display:grid;place-items:center;font-size:18px}
 .icon-btn.off{opacity:.45}
 
 /* لوحة النتيجة */
-.board{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
-.team{position:relative;border-radius:var(--r);padding:14px 12px 12px;text-align:center;overflow:hidden;
+.board{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.team{position:relative;border-radius:18px;padding:8px 10px 8px;text-align:center;overflow:hidden;
   background:linear-gradient(180deg,var(--soft),rgba(255,255,255,.02));border:1px solid var(--edge)}
 .team.t1{--c:var(--t1);--soft:var(--t1-soft);--edge:rgba(47,211,230,.3)}
 .team.t2{--c:var(--t2);--soft:var(--t2-soft);--edge:rgba(255,122,144,.3)}
 .team::after{content:"";position:absolute;inset-inline:18%;top:0;height:3px;border-radius:0 0 6px 6px;background:var(--c)}
-.team .name{font-weight:800;font-size:16px;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.team .crown{position:absolute;top:8px;inset-inline-start:10px;font-size:16px;opacity:0;transform:scale(.5);transition:.3s}
+.team .name{font-weight:800;font-size:14px;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team .crown{position:absolute;top:5px;inset-inline-start:8px;font-size:14px;opacity:0;transform:scale(.5);transition:.3s}
 .team.lead .crown{opacity:1;transform:none}
-.team .pts{font-size:54px;font-weight:900;line-height:1.05;margin:2px 0;font-variant-numeric:tabular-nums;transition:color .3s}
+.team .pts{display:inline-block;font-size:36px;font-weight:900;line-height:1.1;margin:0 4px;font-variant-numeric:tabular-nums;transition:color .3s}
 .team .pts.neg{color:var(--bad)}
-.delta{display:inline-block;direction:ltr;unicode-bidi:isolate;min-height:22px;font-size:13px;font-weight:800;padding:1px 9px;border-radius:999px}
+.delta{display:inline-block;vertical-align:middle;direction:ltr;unicode-bidi:isolate;font-size:12px;font-weight:800;padding:1px 9px;border-radius:999px}
 .delta.up{background:rgba(52,210,123,.14);color:var(--ok)}
 .delta.down{background:rgba(242,84,91,.14);color:var(--bad)}
-.goal{height:6px;border-radius:9px;background:rgba(255,255,255,.07);margin:10px 4px 0;overflow:hidden}
+.goal{height:4px;border-radius:9px;background:rgba(255,255,255,.07);margin:4px 4px 0;overflow:hidden}
 .goal i{display:block;height:100%;width:0;background:var(--c);border-radius:9px;transition:width .45s}
-.bags{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:9px}
+.bags{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:6px}
 .bags small{font-size:11px;color:var(--muted);font-weight:700;margin-inline-end:4px}
-.pip{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.12);transition:background .3s}
+.pip{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.12);transition:background .3s}
 .pip.on{background:var(--ok)}
 .bags.warn .pip.on{background:var(--warn)}
 .bags.danger .pip.on{background:var(--bad)}
-.banner{text-align:center;font-weight:900;font-size:17px;min-height:0;margin:-2px 0 10px;color:var(--gold)}
+.banner{text-align:center;font-weight:900;font-size:15px;margin:6px 0 0;color:var(--gold)}
 .banner:empty{display:none}
 
 /* لوحات الإدخال */
-.panel{border-radius:var(--r);padding:12px;margin-bottom:10px;background:var(--glass);border:1px solid var(--line);position:relative}
+.panel{border-radius:18px;padding:10px;margin-bottom:8px;background:var(--glass);border:1px solid var(--line);position:relative}
 .panel.t1{--c:var(--t1);--ink:var(--t1-ink);--soft:var(--t1-soft)}
 .panel.t2{--c:var(--t2);--ink:var(--t2-ink);--soft:var(--t2-soft)}
-.panel-h{display:flex;align-items:center;gap:8px;font-weight:900;font-size:16px;margin-bottom:6px}
+.panel-h{display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px;margin-bottom:2px}
 .panel-h .dot{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
 .panel-h .note{margin-inline-start:auto;font-size:12px;color:var(--muted);font-weight:700}
-.flabel{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:800;color:var(--muted);margin:8px 2px 6px}
+.flabel{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;color:var(--muted);margin:6px 2px 4px}
 .flabel b{color:var(--c);font-size:15px}
-.chips{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.chip{height:40px;border-radius:11px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);font-weight:800;font-size:16px;font-variant-numeric:tabular-nums;transition:background .15s,color .15s}
+.chips{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.chip{height:32px;border-radius:9px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;transition:background .15s,color .15s}
 .chip.on{background:var(--c);color:var(--ink);border-color:transparent;box-shadow:0 4px 14px var(--soft)}
 .chips.disabled{opacity:.25;pointer-events:none}
-.zero{display:grid;grid-template-columns:50px 1.45fr 1fr;gap:6px;align-items:center;margin-top:8px}
+.zero{display:grid;grid-template-columns:44px 1.45fr 1fr;gap:5px;align-items:center;margin-top:6px}
 .zero > span{font-size:12px;font-weight:800;color:var(--muted)}
 .seg{display:flex;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:3px;gap:2px}
-.seg button{flex:1;height:32px;white-space:nowrap;border-radius:9px;font-size:13px;font-weight:800;color:var(--muted)}
+.seg button{flex:1;height:28px;white-space:nowrap;border-radius:9px;font-size:13px;font-weight:800;color:var(--muted)}
 .seg button.on{background:var(--c);color:var(--ink)}
 .seg.status button.on[data-v="success"]{background:var(--ok);color:#03200f}
 .seg.status button.on[data-v="fail"]{background:var(--bad);color:#2b0306}
@@ -107,9 +109,9 @@ button:active{transform:scale(.97)}
 .sum{display:block;font-size:12px;font-weight:800;opacity:.75;line-height:1.2}
 .sum.ok::before{content:"✓ "}
 .sum.bad{color:#7a1d00;opacity:1}
-.calc{flex:1;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;border-radius:18px;font-weight:900;font-size:18px;color:#2a1b00;
+.calc{flex:1;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;border-radius:18px;font-weight:900;font-size:18px;color:#2a1b00;
   background:linear-gradient(180deg,var(--gold),var(--gold2));box-shadow:0 10px 30px rgba(245,196,81,.28)}
-.round-btn{width:56px;height:56px;border-radius:18px;background:#14231f;border:1px solid var(--line);font-size:22px;display:grid;place-items:center}
+.round-btn{width:52px;height:52px;border-radius:18px;background:#14231f;border:1px solid var(--line);font-size:22px;display:grid;place-items:center}
 .mic{position:relative}
 .mic.live{background:var(--bad);border-color:transparent;color:#fff}
 .mic.live::before{content:"";position:absolute;inset:-5px;border-radius:22px;border:2px solid var(--bad);animation:pulse 1.2s infinite}
@@ -204,11 +206,12 @@ th.c1{color:var(--t1)} th.c2{color:var(--t2)}
     <button class="go" id="cmdGo" aria-label="تنفيذ">↵</button>
     <button class="x" id="cmdClose" aria-label="إغلاق">✕</button>
   </div>
-  <div class="hint">احكي مثلًا: «أحمد طلب أربعة، سامي طلب خمسة» · بيتنفذ لحاله لما توقف حكي</div>
+  <div class="hint" id="cmdHint">احكي مثلًا: «أحمد طلب أربعة، سامي طلب خمسة» · بيتنفذ لحاله لما توقف حكي</div>
 </div>
 <div class="bubble" id="bubble"><div class="heard" id="heard"></div><div class="got" id="got"></div></div>
 
 <div class="app">
+ <div class="head">
   <div class="top">
     <div class="brand"><span class="suit">♠</span>بستوني <span class="pill" id="roundPill">الجولة 1</span></div>
     <button class="icon-btn" id="speakBtn" aria-label="الصوت">🔊</button>
@@ -217,10 +220,11 @@ th.c1{color:var(--t1)} th.c2{color:var(--t2)}
   </div>
 
   <div class="board">
-    <div class="team t1" id="team1"><span class="crown">👑</span><div class="name" id="name1"></div><div class="pts" id="pts1">0</div><span class="delta" id="delta1"></span><div class="goal"><i id="goal1"></i></div><div class="bags" id="bags1"></div></div>
-    <div class="team t2" id="team2"><span class="crown">👑</span><div class="name" id="name2"></div><div class="pts" id="pts2">0</div><span class="delta" id="delta2"></span><div class="goal"><i id="goal2"></i></div><div class="bags" id="bags2"></div></div>
+    <div class="team t1" id="team1"><span class="crown">👑</span><div class="name" id="name1"></div><div><span class="pts" id="pts1">0</span><span class="delta" id="delta1"></span></div><div class="goal"><i id="goal1"></i></div><div class="bags" id="bags1"></div></div>
+    <div class="team t2" id="team2"><span class="crown">👑</span><div class="name" id="name2"></div><div><span class="pts" id="pts2">0</span><span class="delta" id="delta2"></span></div><div class="goal"><i id="goal2"></i></div><div class="bags" id="bags2"></div></div>
   </div>
   <div class="banner" id="banner"></div>
+ </div>
 
   <div id="panels"></div>
 </div>
@@ -258,6 +262,7 @@ th.c1{color:var(--t1)} th.c2{color:var(--t2)}
   </div>
   <button class="btn red" id="mNew">🔄 لعبة جديدة</button>
   <div style="margin-top:14px">
+    <div class="set" style="border-top:none;color:var(--muted);font-size:12px">نسخة 18.12 · 4</div>
     <div class="set">قراءة النتيجة بصوت عالي<button class="switch" id="swSpeak"></button></div>
     <div class="set"><div>استماع متواصل<div class="tag">المايك بيضل شغال بين الأوامر لحد ما تقول "وقف"</div></div><button class="switch" id="swHands"></button></div>
     <div class="set">طريقة الأوامر الصوتية
@@ -648,7 +653,9 @@ function arVoice(){
   const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
   return vs.find(v => /^ar/i.test(v.lang) && /premium|enhanced|google/i.test(v.name)) || vs.find(v => /^ar/i.test(v.lang));
 }
+function cmdOpen(){ return $("cmdbar").classList.contains("show"); }
 function say(text){
+  if (cmdOpen()){ setHint("🔈 " + text); afterSpeech(); return; }
   if (!state.settings.speak || !("speechSynthesis" in window)) { afterSpeech(); return; }
   try{
     speechSynthesis.cancel();
@@ -857,6 +864,7 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null, listening = false, wantListen = false, bubbleTimer, autoStart = false;
 
 function showBubble(heard, got, keep, ms){
+  if (cmdOpen() && got){ setHint("✓ " + got); }
   $("heard").textContent = heard; $("got").textContent = got || "";
   $("bubble").classList.add("show");
   clearTimeout(bubbleTimer);
@@ -930,22 +938,26 @@ function afterSpeech(){ if (wantListen && !listening) setTimeout(() => { if (wan
 
 const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 function voiceMode(){ return state.settings.mode || (IS_IOS || !SR ? "keyboard" : "web"); }
-let cmdTimer = null;
+let cmdTimer = null, cmdDone = 0;
 function openCmd(){
   const bar = $("cmdbar"), inp = $("cmdIn");
   bar.classList.add("show"); $("micBtn").classList.add("live");
-  inp.value = ""; inp.focus();
+  inp.value = ""; cmdDone = 0; setHint(""); inp.focus();
 }
+function setHint(t){ $("cmdHint").textContent = t || "احكي مثلًا: «أحمد طلب أربعة، سامي طلب خمسة» · بيتنفذ لحاله لما توقف حكي"; }
 function closeCmd(){
   $("cmdbar").classList.remove("show"); $("micBtn").classList.remove("live");
   clearTimeout(cmdTimer); $("cmdIn").blur();
 }
-function submitCmd(){
+function submitCmd(force){
   clearTimeout(cmdTimer);
-  const inp = $("cmdIn"), v = inp.value.trim();
+  const inp = $("cmdIn"), all = inp.value;
+  if (all.length < cmdDone) cmdDone = 0;           // النص انمسح أو انعدّل
+  const v = all.slice(cmdDone).trim();
   if (!v) return;
-  inp.value = "";
+  cmdDone = all.length;                             // ما منمسح النص لحتى ما يوقف الإملاء
   handleSpeech([v]);
+  if (force && all.length > 200){ inp.value = ""; cmdDone = 0; }
 }
 function micToggle(){
   if (voiceMode() === "keyboard"){
@@ -1011,8 +1023,8 @@ $("swHands").onclick = () => { state.settings.handsFree = !state.settings.handsF
 $("langSel").onchange = e => { state.settings.lang = e.target.value; save(); };
 $("modeSel").onchange = e => { state.settings.mode = e.target.value; save(); };
 $("cmdIn").addEventListener("input", () => { clearTimeout(cmdTimer); cmdTimer = setTimeout(submitCmd, 1800); });
-$("cmdIn").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); submitCmd(); } });
-$("cmdGo").onclick = () => { submitCmd(); $("cmdIn").focus(); };
+$("cmdIn").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); submitCmd(true); } });
+$("cmdGo").onclick = () => { submitCmd(true); $("cmdIn").focus(); };
 $("cmdClose").onclick = closeCmd;
 $("startBtn").onclick = startGame;
 $("startName1").onkeydown = e => { if (e.key === "Enter") $("startName2").focus(); };
