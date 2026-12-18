@@ -124,6 +124,18 @@ button:active{transform:scale(.97)}
 .bubble .got{font-size:13px;color:var(--gold);margin-top:3px;font-weight:700}
 .bubble .got:empty{display:none}
 
+/* شريط الأوامر (إملاء الكيبورد) */
+.cmdbar{position:fixed;top:0;inset-inline:0;z-index:900;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;
+  background:rgba(6,16,14,.96);border-bottom:1px solid rgba(245,196,81,.3);display:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.cmdbar.show{display:block;animation:fade .2s}
+.cmdbar-in{max-width:480px;margin:auto;display:flex;gap:8px;align-items:center}
+.cmdbar input{flex:1;height:50px;border-radius:16px;border:1px solid rgba(245,196,81,.45);background:#0c1a17;color:var(--text);
+  font:inherit;font-size:17px;font-weight:700;padding:0 14px}
+.cmdbar input:focus{outline:none;border-color:var(--gold)}
+.cmdbar .hint{max-width:480px;margin:6px auto 0;font-size:12px;color:var(--muted);font-weight:700;text-align:center}
+.cmdbar .go{width:50px;height:50px;border-radius:16px;background:linear-gradient(180deg,var(--gold),var(--gold2));color:#2a1b00;font-size:20px;font-weight:900}
+.cmdbar .x{width:42px;height:50px;border-radius:14px;background:#18302a;font-size:18px}
+
 /* تنبيه */
 .toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%) translateY(-20px);z-index:3000;
   max-width:92vw;background:#122520;border:1px solid var(--line);padding:10px 16px;border-radius:14px;font-weight:700;text-align:center;
@@ -186,6 +198,14 @@ th.c1{color:var(--t1)} th.c2{color:var(--t2)}
 </head>
 <body>
 <div class="toast" id="toast"></div>
+<div class="cmdbar" id="cmdbar">
+  <div class="cmdbar-in">
+    <input id="cmdIn" placeholder="اضغط 🎤 بالكيبورد واحكي" autocomplete="off" autocorrect="off" enterkeyhint="send">
+    <button class="go" id="cmdGo" aria-label="تنفيذ">↵</button>
+    <button class="x" id="cmdClose" aria-label="إغلاق">✕</button>
+  </div>
+  <div class="hint">احكي مثلًا: «أحمد طلب أربعة، سامي طلب خمسة» · بيتنفذ لحاله لما توقف حكي</div>
+</div>
 <div class="bubble" id="bubble"><div class="heard" id="heard"></div><div class="got" id="got"></div></div>
 
 <div class="app">
@@ -240,7 +260,13 @@ th.c1{color:var(--t1)} th.c2{color:var(--t2)}
   <div style="margin-top:14px">
     <div class="set">قراءة النتيجة بصوت عالي<button class="switch" id="swSpeak"></button></div>
     <div class="set"><div>استماع متواصل<div class="tag">المايك بيضل شغال بين الأوامر لحد ما تقول "وقف"</div></div><button class="switch" id="swHands"></button></div>
-    <div class="set">لهجة التعرّف على الصوت
+    <div class="set">طريقة الأوامر الصوتية
+      <select id="modeSel">
+        <option value="keyboard">إملاء الكيبورد (أفضل للآيفون)</option>
+        <option value="web">مايك الصفحة</option>
+      </select>
+    </div>
+    <div class="set">لهجة مايك الصفحة
       <select id="langSel">
         <option value="ar-SA">عربي (عام)</option>
         <option value="ar-JO">أردني / شامي</option>
@@ -298,7 +324,7 @@ const KEY = "bastoni_game_v2";
 
 /* ================= الحالة ================= */
 let state = { name1:"الفريق 1", name2:"الفريق 2", rounds:[], started:false,
-  settings:{ speak:true, handsFree:false, lang:"ar-SA" } };
+  settings:{ speak:true, handsFree:false, lang:"ar-SA", mode:null } };
 let inputs, autoFilled, view;
 
 function blankInputs(){
@@ -901,7 +927,30 @@ function startRec(){
 function autoRestart(){ autoStart = true; startRec(); autoStart = false; }
 function afterSpeech(){ if (wantListen && !listening) setTimeout(() => { if (wantListen && !listening && !speaking) autoRestart(); }, 400); }
 
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function voiceMode(){ return state.settings.mode || (IS_IOS || !SR ? "keyboard" : "web"); }
+let cmdTimer = null;
+function openCmd(){
+  const bar = $("cmdbar"), inp = $("cmdIn");
+  bar.classList.add("show"); $("micBtn").classList.add("live");
+  inp.value = ""; inp.focus();
+}
+function closeCmd(){
+  $("cmdbar").classList.remove("show"); $("micBtn").classList.remove("live");
+  clearTimeout(cmdTimer); $("cmdIn").blur();
+}
+function submitCmd(){
+  clearTimeout(cmdTimer);
+  const inp = $("cmdIn"), v = inp.value.trim();
+  if (!v) return;
+  inp.value = "";
+  handleSpeech([v]);
+}
 function micToggle(){
+  if (voiceMode() === "keyboard"){
+    if ($("cmdbar").classList.contains("show")) closeCmd(); else openCmd();
+    return;
+  }
   if (!SR){ toast("متصفحك ما بيدعم الأوامر الصوتية. جرّب Safari أو Chrome", true); return; }
   if (!window.isSecureContext){ toast("الأوامر الصوتية بتشتغل بس إذا انفتحت الصفحة عبر https", true); return; }
   if (listening){
@@ -954,10 +1003,16 @@ function syncSettings(){
   $("swSpeak").classList.toggle("on", state.settings.speak);
   $("swHands").classList.toggle("on", state.settings.handsFree);
   $("langSel").value = state.settings.lang;
+  $("modeSel").value = voiceMode();
 }
 $("swSpeak").onclick = () => { state.settings.speak = !state.settings.speak; save(); syncSettings(); render(); };
 $("swHands").onclick = () => { state.settings.handsFree = !state.settings.handsFree; save(); syncSettings(); };
 $("langSel").onchange = e => { state.settings.lang = e.target.value; save(); };
+$("modeSel").onchange = e => { state.settings.mode = e.target.value; save(); };
+$("cmdIn").addEventListener("input", () => { clearTimeout(cmdTimer); cmdTimer = setTimeout(submitCmd, 1800); });
+$("cmdIn").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); submitCmd(); } });
+$("cmdGo").onclick = () => { submitCmd(); $("cmdIn").focus(); };
+$("cmdClose").onclick = closeCmd;
 $("startBtn").onclick = startGame;
 $("startName1").onkeydown = e => { if (e.key === "Enter") $("startName2").focus(); };
 $("startName2").onkeydown = e => { if (e.key === "Enter") startGame(); };
