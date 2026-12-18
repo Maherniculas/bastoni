@@ -204,7 +204,45 @@ body:not(.g-bastoni) #entry, body:not(.g-bastoni) #sum, body:not(.g-bastoni) #he
 body:not(.g-t61) #entryT, body:not(.g-t61) #helpT{display:none}
 body:not(.g-t41) #entryF, body:not(.g-t41) #helpF{display:none}
 /* طرنيب 41 */
-.gpick{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+.gpick{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+body:not(.g-trix) #entryX, body:not(.g-trix) #helpX{display:none}
+.mpick{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 2px}
+.mpick.show{display:grid}
+.mpick button{height:38px;border-radius:12px;background:#0c1a17;border:1px solid var(--line);font-weight:800;font-size:14px}
+.mpick button.on{background:#18302a;border-color:var(--gold);color:var(--gold)}
+/* تريكس */
+.colX{border-radius:18px;padding:10px 8px;background:var(--glass);border:1px solid var(--line);border-top:3px solid var(--gold)}
+.kbar{text-align:center;font-weight:900;font-size:15px;color:var(--gold);margin-bottom:8px}
+.cpick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.cpick button{height:54px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);font-size:11px;font-weight:800;line-height:1.2;padding:2px}
+.cpick button b{display:block;font-size:18px}
+.cpick button.on{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#2a1b00;border-color:transparent}
+.cpick button.used{opacity:.25;text-decoration:line-through}
+.xlbl{font-size:12px;font-weight:800;color:var(--muted);text-align:center;margin:10px 0 5px}
+.pbtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.pbtns button{height:38px;border-radius:11px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}
+.pbtns button.on{background:var(--gold);color:#2a1b00;border-color:transparent}
+.pbtns button.dbl.on{background:var(--warn)}
+.qrow{display:grid;grid-template-columns:26px minmax(0,1fr) 62px;gap:5px;align-items:center;margin-top:6px}
+.qrow .suit{font-size:20px;text-align:center}
+.qrow .dbtn{height:38px;border-radius:11px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.qrow .dbtn.on{background:var(--warn);color:#2a1b00;border-color:transparent}
+.xrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px;align-items:center;margin-top:6px}
+.xrow .pn{font-weight:900;font-size:14px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#2a1b00;color:var(--gold);font-size:12px;margin-inline-start:4px}
+.xprev{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:10px}
+.xprev div{border-radius:11px;padding:5px 2px;text-align:center;background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xprev b{display:block;font-size:16px;direction:ltr;unicode-bidi:isolate;color:var(--text)}
+.xprev b.pos{color:var(--ok)} .xprev b.neg{color:var(--bad)}
+body.g-trix .pts{display:block;margin-top:4px}
+body.g-trix .team .name{display:none}
+body.g-trix .team{padding-top:24px}
+body.g-trix .team .crown{top:3px;inset-inline-start:50%;transform:translateX(50%)}
+body.g-trix.ind .team .crown{display:none}
+.ttot{font-size:12px;font-weight:800;color:var(--muted);margin-top:2px}
+table.histx{width:100%;border-collapse:collapse;font-size:13px}
+table.histx th{color:var(--muted);font-size:11px;padding:5px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60px}
+table.histx td{padding:6px 2px;border-top:1px solid var(--line);text-align:center;vertical-align:top}
 .gpick button{font-size:15px !important}
 .colF{border-radius:18px;padding:10px 8px;background:var(--glass);border:1px solid var(--line);border-top:3px solid var(--gold)}
 .fhead,.frow{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:6px;align-items:center}
@@ -279,6 +317,7 @@ tr.ignored td{opacity:.4}
   <div class="entry" id="entry"></div>
   <div id="entryT"></div>
   <div id="entryF"></div>
+  <div id="entryX"></div>
   <div class="sum" id="sum">مجموع اللفات 0 / 13</div>
 </div>
 
@@ -301,7 +340,9 @@ tr.ignored td{opacity:.4}
     <button type="button" data-g="bastoni"><span class="ic">♠</span>بستوني</button>
     <button type="button" data-g="t61"><span class="ic">♥</span>طرنيب 61</button>
     <button type="button" data-g="t41"><span class="ic">♦</span>طرنيب 41</button>
+    <button type="button" data-g="trix"><span class="ic">♣</span>تريكس</button>
   </div>
+  <div class="mpick" id="mpick"><button type="button" data-m="ind">فردي</button><button type="button" data-m="team">شراكة</button></div>
   <div style="display:none"><input id="startName1"><input id="startName2"></div>
   <div id="startPlayers"></div>
   <button class="btn gold" id="startBtn">يلا نبدأ</button>
@@ -327,6 +368,7 @@ tr.ignored td{opacity:.4}
   <button class="btn" data-sw="bastoni">♠ بستوني</button>
   <button class="btn" data-sw="t61">♥ طرنيب 61</button>
   <button class="btn" data-sw="t41">♦ طرنيب 41</button>
+  <button class="btn" data-sw="trix">♣ تريكس</button>
   <div class="tag" style="text-align:center;margin-top:10px">كل لعبة نتيجتها محفوظة لحالها</div>
   <button class="btn red" id="mNew">🔄 لعبة جديدة</button>
 </div></div>
@@ -361,6 +403,15 @@ tr.ignored td{opacity:.4}
     <b>إذا الطالب فشل:</b> بينخصم منه قيمة الطلب، والخصم بياخد عدد لفاته.<br>
     <b>الكبوت:</b> إذا طلب كبوت وجابه = 26. إذا جاب كبوت بدون ما يطلبه = 16. إذا طلب كبوت وخسره = −16، والخصم بياخد نقطة وحدة بس.<br><br>
     بكل جولة بتختار مين طلب، وقديش طلب، وقديش أخد الطالب من لفات. لفات الخصم بتنحسب لحالها (13 ناقص لفات الطالب).
+  </div>
+  <div class="help" id="helpX">
+    <b>تريكس:</b> 4 ممالك، كل لاعب إله مملكة فيها 5 لعبات بيختار ترتيبها، يعني 20 لعبة. بالآخر بيفوز صاحب أعلى نتيجة (بالشراكة: مجموع الشريكين).<br>
+    <b>الشايب (شايب الكبة):</b> −75 للي أكله. مدبّل: −150 للي أكله و+75 للي دبّله.<br>
+    <b>البنات:</b> −25 لكل بنت. مدبّلة: −50 للي أكلها و+25 للي دبّلها.<br>
+    <b>الديناري:</b> −10 لكل ورقة ديناري.<br>
+    <b>اللطوش:</b> −15 لكل أكلة.<br>
+    <b>تريكس:</b> الأول +200، التاني +150، التالت +100، الرابع +50.<br><br>
+    إذا حدا أكل الشايب أو البنت المدبّلة تبعه بإيده، بينخصم منه الضعف وما حدا بياخد شي.
   </div>
   <div class="help" id="helpF">
     <b>طرنيب 41:</b> كل لاعب إله نتيجته لحاله. بيفوز الفريق لما لاعب منه يوصل 41 أو أكثر ويكون شريكه موجب.<br>
@@ -403,16 +454,17 @@ tr.ignored td{opacity:.4}
 "use strict";
 const $ = id => document.getElementById(id);
 let GAME = (function(){ try{ return localStorage.getItem("cards_game") || "bastoni"; }catch(e){ return "bastoni"; } })();
-if (!["bastoni","t61","t41"].includes(GAME)) GAME = "bastoni";
-const keyOf = g => g === "t61" ? "t61_game_v1" : g === "t41" ? "t41_game_v1" : "bastoni_game_v2";
-const GAMES = { bastoni:{ name:"بستوني", suit:"♠" }, t61:{ name:"طرنيب 61", suit:"♥" }, t41:{ name:"طرنيب 41", suit:"♦" } };
-const freshState = () => ({ name1:"الفريق 1", name2:"الفريق 2", rounds:[], started:false, players:["","","",""], firstDealer:0 });
+if (!["bastoni","t61","t41","trix"].includes(GAME)) GAME = "bastoni";
+const keyOf = g => g === "t61" ? "t61_game_v1" : g === "t41" ? "t41_game_v1" : g === "trix" ? "trix_game_v1" : "bastoni_game_v2";
+const GAMES = { bastoni:{ name:"بستوني", suit:"♠" }, t61:{ name:"طرنيب 61", suit:"♥" }, t41:{ name:"طرنيب 41", suit:"♦" }, trix:{ name:"تريكس", suit:"♣" } };
+const freshState = () => ({ name1:"الفريق 1", name2:"الفريق 2", rounds:[], started:false, players:["","","",""], firstDealer:0, mode:"ind" });
 let state = freshState();
 let inputs, autoFilled, view, editIdx = null;
 
 function blankInputs(){
   if (GAME === "t61"){ inputs = { bidder:0, bid:"", tricks:"" }; autoFilled = { 1:false, 2:false }; return; }
   if (GAME === "t41"){ inputs = { bids:["","","",""], tricks:["","","",""], auto:-1 }; autoFilled = { 1:false, 2:false }; return; }
+  if (GAME === "trix"){ inputs = { c:"", king:{ taker:-1, dbl:-1 }, queens:[0,1,2,3].map(() => ({ taker:-1, dbl:-1 })), dia:["","","",""], lt:["","","",""], auto:-1, order:[] }; autoFilled = { 1:false, 2:false }; return; }
   const b = () => ({ bid:"", tricks:"", nil:"none", nilS:"", ex:"none", exS:"" });
   inputs = { 1:b(), 2:b() }; autoFilled = { 1:false, 2:false };
 }
@@ -422,7 +474,7 @@ function load(){
   try{
     const s = JSON.parse(localStorage.getItem(keyOf(GAME)));
     if (s && Array.isArray(s.rounds)){ state.name1 = s.name1 || state.name1; state.name2 = s.name2 || state.name2; state.rounds = s.rounds; state.started = !!s.started;
-      if (Array.isArray(s.players) && s.players.length === 4) state.players = s.players; state.firstDealer = s.firstDealer || 0; }
+      if (Array.isArray(s.players) && s.players.length === 4) state.players = s.players; state.firstDealer = s.firstDealer || 0; state.mode = s.mode || "ind"; }
   }catch(e){}
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -498,7 +550,47 @@ function evaluateF(rounds){
   return { t1:p[0]+p[2], t2:p[1]+p[3], p, b1:0, b2:0, overtime: target > 41, target, result, rows };
 }
 
+/* ===== تريكس ===== */
+const CONTRACTS = [
+  { id:"king",   name:"الشايب",  icon:"♥K" },
+  { id:"queens", name:"البنات",  icon:"👸" },
+  { id:"dia",    name:"الديناري", icon:"♦" },
+  { id:"lt",     name:"اللطوش",  icon:"🃏" },
+  { id:"trix",   name:"تريكس",   icon:"🏆" }
+];
+const cName = id => (CONTRACTS.find(c => c.id === id) || {}).name || "";
+const TRIX_PTS = [200, 150, 100, 50];
+function scoreX(r){
+  const d = [0,0,0,0];
+  if (r.c === "king"){ const k = r.king; d[k.taker] -= k.dbl >= 0 ? 150 : 75; if (k.dbl >= 0 && k.dbl !== k.taker) d[k.dbl] += 75; }
+  else if (r.c === "queens") for (const q of r.queens){ d[q.taker] -= q.dbl >= 0 ? 50 : 25; if (q.dbl >= 0 && q.dbl !== q.taker) d[q.dbl] += 25; }
+  else if (r.c === "dia") r.dia.forEach((n, i) => d[i] -= 10 * n);
+  else if (r.c === "lt") r.lt.forEach((n, i) => d[i] -= 15 * n);
+  else if (r.c === "trix") r.order.forEach((seat, k) => d[seat] += TRIX_PTS[k]);
+  return d;
+}
+const kOwner = idx => (state.firstDealer + Math.floor(idx / 5)) % 4;
+function usedInKingdom(idx, exclude){
+  const start = Math.floor(idx / 5) * 5, used = [];
+  for (let i = start; i < Math.min(start + 5, state.rounds.length); i++) if (i !== exclude) used.push(state.rounds[i].c);
+  return used;
+}
+function evaluateX(rounds){
+  const p = [0,0,0,0], rows = []; let result = null;
+  for (const r of rounds){
+    const d = scoreX(r);
+    for (let i = 0; i < 4; i++) p[i] += d[i];
+    rows.push({ r, d, p:p.slice(), d1:d[0]+d[2], d2:d[1]+d[3], pen1:0, pen2:0, t1:p[0]+p[2], t2:p[1]+p[3], overtime:false });
+  }
+  if (rounds.length >= 20){
+    if (state.mode === "team"){ const t1 = p[0]+p[2], t2 = p[1]+p[3]; result = { team: t1 >= t2 ? 1 : 2, how:"trix" }; }
+    else { let best = 0; for (let i = 1; i < 4; i++) if (p[i] > p[best]) best = i; result = { team: best % 2 === 0 ? 1 : 2, how:"trix", player: best }; }
+  }
+  return { t1:p[0]+p[2], t2:p[1]+p[3], p, b1:0, b2:0, overtime:false, result, rows };
+}
+
 function evaluate(rounds){
+  if (GAME === "trix") return evaluateX(rounds);
   if (GAME === "t61") return evaluateT(rounds);
   if (GAME === "t41") return evaluateF(rounds);
   let t1=0,t2=0,b1=0,b2=0,overtime=false,base1=0,base2=0,result=null;
@@ -676,6 +768,108 @@ function renderInputsF(){
   s.className = "sum " + (!has ? "" : sum === 13 ? "ok" : "bad");
 }
 
+function buildEntryX(){
+  $("entryX").innerHTML = `<div class="colX"><div class="kbar" id="Xk"></div><div class="cpick" id="Xc"></div><div id="Xbody"></div><div class="xprev" id="Xprev"></div></div>`;
+  $("entryX").addEventListener("click", e => {
+    const b = e.target.closest("[data-x]");
+    if (!b) return;
+    const a = b.dataset.x, v = b.dataset.v !== undefined ? +b.dataset.v : null, I = inputs;
+    if (a === "c"){ if (!b.classList.contains("used")){ I.c = b.dataset.v; } }
+    else if (a === "kt") I.king.taker = I.king.taker === v ? -1 : v;
+    else if (a === "kd") I.king.dbl = I.king.dbl === v ? -1 : v;
+    else if (a === "qt"){ const q = I.queens[+b.dataset.q]; q.taker = q.taker === v ? -1 : v; }
+    else if (a === "qd"){ const q = I.queens[+b.dataset.q]; q.dbl = q.dbl >= 3 ? -1 : q.dbl + 1; }
+    else if (a === "ord"){
+      const k = I.order.indexOf(v);
+      if (k >= 0) I.order = I.order.slice(0, k); else I.order.push(v);
+      if (I.order.length === 3) I.order.push([0,1,2,3].find(x => !I.order.includes(x)));
+    }
+    else if (a === "cnt"){
+      const f = b.dataset.f, i = +b.dataset.i, step = b.dataset.s;
+      if (step === "pad"){ openPadX(f, i); return; }
+      let n = I[f][i] === "" ? (step === "+1" ? 0 : null) : Number(I[f][i]) + (step === "+1" ? 1 : -1);
+      if (n === null) return;
+      if (n < 0) n = ""; else if (n > 13) n = 13;
+      setX(f, i, n === "" ? "" : String(n));
+    }
+    renderInputs();
+  });
+}
+function setX(f, i, v){
+  const I = inputs; I[f][i] = v;
+  if (i === I.auto) I.auto = -1;
+  const empty = [0,1,2,3].filter(k => I[f][k] === "" || k === I.auto);
+  if (empty.length === 1){
+    const k = empty[0], sum = [0,1,2,3].filter(x => x !== k).reduce((a, x) => a + Number(I[f][x]), 0);
+    if (sum <= 13){ I[f][k] = String(13 - sum); I.auto = k; }
+  }
+}
+function openPadX(f, i){
+  padTarget = { X:true, f, i };
+  $("padTitle").textContent = (f === "dia" ? "ديناري " : "لطوش ") + pname(i);
+  $("padSheet").className = "sheet";
+  let h = "";
+  for (let n = 0; n <= 13; n++) h += `<button data-n="${n}" class="${inputs[f][i] === String(n) ? "on" : ""}">${n}</button>`;
+  h += `<button data-n="" class="clear">مسح</button>`;
+  $("pad").innerHTML = h;
+  openModal("padModal");
+}
+function renderInputsX(){
+  const I = inputs, idx = editIdx !== null ? editIdx : state.rounds.length;
+  if (idx >= 20 && editIdx === null){
+    $("Xk").textContent = "خلصت الممالك الأربعة"; $("Xc").innerHTML = ""; $("Xbody").innerHTML = ""; $("Xprev").innerHTML = ""; return;
+  }
+  const owner = kOwner(idx), used = usedInKingdom(idx, editIdx !== null ? editIdx : -1);
+  $("Xk").textContent = "👑 مملكة " + pname(owner) + " · لعبة " + (idx % 5 + 1) + " من 5";
+  $("Xc").innerHTML = CONTRACTS.map(c => `<button data-x="c" data-v="${c.id}" class="${I.c === c.id ? "on" : ""} ${used.includes(c.id) ? "used" : ""}"><b dir="ltr">${c.icon}</b>${c.name}</button>`).join("");
+  const pb = (a, sel, extra = "", cls = "") => `<div class="pbtns">${[0,1,2,3].map(i => `<button class="${cls} ${sel === i ? "on" : ""}" data-x="${a}" data-v="${i}" ${extra}>${esc(pname(i))}</button>`).join("")}</div>`;
+  const stepRows = f => [0,1,2,3].map(i => { const v = I[f][i], auto = i === I.auto && v !== "";
+    return `<div class="xrow"><div class="pn">${esc(pname(i))}</div><div class="stepper">
+      <button class="pm" data-x="cnt" data-f="${f}" data-i="${i}" data-s="+1">+</button>
+      <button class="val ${v !== "" && !auto ? "set" : ""} ${auto ? "auto" : ""}" data-x="cnt" data-f="${f}" data-i="${i}" data-s="pad">${v === "" ? "—" : v}</button>
+      <button class="pm" data-x="cnt" data-f="${f}" data-i="${i}" data-s="-1">−</button></div></div>`; }).join("");
+  let h = "";
+  if (I.c === "king"){
+    h = `<div class="xlbl">مين أكل الشايب؟</div>${pb("kt", I.king.taker)}<div class="xlbl">مين دبّله؟ (إذا في دبل)</div>${pb("kd", I.king.dbl, "", "dbl")}`;
+  } else if (I.c === "queens"){
+    h = `<div class="xlbl">مين أكل كل بنت؟ · زر الدبل بيتبدّل بين اللاعبين</div>` + ["♠","♥","♦","♣"].map((suit, q) => {
+      const Q = I.queens[q];
+      return `<div class="qrow"><div class="suit" style="color:${q===1||q===2?"#ff7a90":"#fff"}">${suit}</div>
+        <div class="pbtns">${[0,1,2,3].map(i => `<button class="${Q.taker === i ? "on" : ""}" data-x="qt" data-q="${q}" data-v="${i}">${esc(pname(i))}</button>`).join("")}</div>
+        <button class="dbtn ${Q.dbl >= 0 ? "on" : ""}" data-x="qd" data-q="${q}">${Q.dbl >= 0 ? "دبل " + esc(pname(Q.dbl)) : "بدون دبل"}</button></div>`; }).join("");
+  } else if (I.c === "dia"){
+    h = `<div class="xlbl">كم ورقة ديناري أكل كل لاعب؟</div>` + stepRows("dia") + sumLine("dia");
+  } else if (I.c === "lt"){
+    h = `<div class="xlbl">كم أكلة أخد كل لاعب؟</div>` + stepRows("lt") + sumLine("lt");
+  } else if (I.c === "trix"){
+    h = `<div class="xlbl">اضغط على اللاعبين حسب ترتيب الخلاص</div><div class="pbtns">${[0,1,2,3].map(i => { const k = I.order.indexOf(i);
+      return `<button class="${k >= 0 ? "on" : ""}" data-x="ord" data-v="${i}">${esc(pname(i))}${k >= 0 ? `<span class="rank">${k+1}</span>` : ""}</button>`; }).join("")}</div>`;
+  } else h = `<div class="xlbl">اختار اللعبة من فوق</div>`;
+  $("Xbody").innerHTML = h;
+  const rec = validX() ? null : recordX();
+  if (rec){ const d = scoreX(rec); $("Xprev").innerHTML = [0,1,2,3].map(i => `<div>${esc(pname(i))}<b class="${d[i]>0?"pos":d[i]<0?"neg":""}">${d[i]>0?"+":""}${d[i]}</b></div>`).join(""); }
+  else $("Xprev").innerHTML = "";
+}
+function sumLine(f){
+  const has = inputs[f].some(v => v !== ""), sum = inputs[f].reduce((a, v) => a + (Number(v)||0), 0);
+  return `<div class="sum ${!has ? "" : sum === 13 ? "ok" : "bad"}">${has && sum === 13 ? "✓ " : ""}المجموع ${sum} / 13</div>`;
+}
+function recordX(){
+  const I = inputs, idx = editIdx !== null ? editIdx : state.rounds.length;
+  return { c:I.c, owner:kOwner(idx), king:{ ...I.king }, queens:I.queens.map(q => ({ ...q })), dia:I.dia.map(Number), lt:I.lt.map(Number), order:I.order.slice() };
+}
+function validX(){
+  const I = inputs, idx = editIdx !== null ? editIdx : state.rounds.length;
+  if (idx >= 20) return "خلصت الـ20 لعبة. ابدأ لعبة جديدة";
+  if (!I.c) return "اختار اللعبة";
+  if (usedInKingdom(idx, editIdx !== null ? editIdx : -1).includes(I.c)) return "هاللعبة انلعبت بهالمملكة";
+  if (I.c === "king" && I.king.taker < 0) return "اختار مين أكل الشايب";
+  if (I.c === "queens" && I.queens.some(q => q.taker < 0)) return "اختار مين أكل كل بنت";
+  if (I.c === "dia" || I.c === "lt"){ if (I[I.c].some(v => v === "")) return "عبّي كل اللاعبين"; const sum = I[I.c].reduce((a, v) => a + Number(v), 0); if (sum !== 13) return "المجموع لازم يكون 13 (هلأ " + sum + ")"; }
+  if (I.c === "trix" && I.order.length < 4) return "اختار ترتيب الخلاص";
+  return null;
+}
+
 function openPadT(f){
   padTarget = { T:true, f };
   const min = f === "bid" ? 7 : 0;
@@ -729,6 +923,7 @@ $("pad") && $("pad").addEventListener("click", e => {
   if (!b || !padTarget) return;
   if (padTarget.T) inputs[padTarget.f] = b.dataset.n;
   else if (padTarget.F) setF(padTarget.i, padTarget.f, b.dataset.n);
+  else if (padTarget.X) setX(padTarget.f, padTarget.i, b.dataset.n);
   else setVal(padTarget.t, padTarget.f, b.dataset.n);
   closeModal("padModal"); renderInputs();
 });
@@ -737,6 +932,7 @@ const ZNAME = { none:"لا صفر", nil:"صفر", yes:"صفر", blind:"صفر أ
 function renderInputs(){
   if (GAME === "t61"){ renderInputsT(); return; }
   if (GAME === "t41"){ renderInputsF(); return; }
+  if (GAME === "trix"){ renderInputsX(); return; }
   for (const t of [1,2]){
     const I = inputs[t], dz = isDoubleZero(I.nil, I.ex);
     $("col"+t).textContent = nameOf(t);
@@ -770,7 +966,8 @@ function renderInputs(){
 
 /* ===== عرض النتيجة ===== */
 function applyGameUI(){
-  for (const g of ["bastoni","t61","t41"]) document.body.classList.toggle("g-" + g, GAME === g);
+  for (const g of ["bastoni","t61","t41","trix"]) document.body.classList.toggle("g-" + g, GAME === g);
+  document.body.classList.toggle("ind", GAME === "trix" && state.mode !== "team");
   $("brandName").textContent = GAMES[GAME].name; $("brandSuit").textContent = GAMES[GAME].suit;
   document.title = GAMES[GAME].name + " " + GAMES[GAME].suit;
   $("mSwitch").textContent = "🔀 تبديل اللعبة";
@@ -783,6 +980,11 @@ function render(){
     const pts = t===1 ? view.t1 : view.t2, bags = t===1 ? view.b1 : view.b2, other = t===1 ? view.t2 : view.t1;
     $("name"+t).textContent = nameOf(t);
     const bc = bags>=8 ? "danger" : bags>=6 ? "warn" : "";
+    if (GAME === "trix"){
+      const top = Math.max(...view.p), anyRounds = state.rounds.length > 0;
+      const row = i => { const v = view.p[i]; return `<div class="p41"><span>${state.mode !== "team" && anyRounds && v === top ? "👑 " : ""}${esc(pname(i))}</span><b class="${v<0?"neg":""}">${v}</b></div>`; };
+      $("pts"+t).innerHTML = (t === 1 ? row(0) + row(2) : row(1) + row(3)) + (state.mode === "team" ? `<div class="ttot">المجموع ${t === 1 ? view.t1 : view.t2}</div>` : "");
+    } else
     if (GAME === "t41"){
       const row = i => { const v = view.p[i]; return `<div class="p41"><span>${esc(pname(i))}</span><b class="${v<0?"neg":v>=41?"hit":""}">${v}</b></div>`; };
       $("pts"+t).innerHTML = t === 1 ? row(0) + row(2) : row(1) + row(3);
@@ -804,9 +1006,13 @@ function render(){
   if (editIdx !== null) $("editTxt").textContent = "✏️ عم تعدّل الجولة " + (editIdx+1);
   $("calcBtn").textContent = editIdx !== null ? "حفظ تعديل الجولة " + (editIdx+1) : "احسب الجولة";
   for (const t of [1,2]) $("team"+t).classList.toggle("champ", !!view.result && view.result.team === t);
+  if (GAME === "trix" && !view.result && editIdx === null){
+    $("roundPill").textContent = "مملكة " + (Math.min(3, Math.floor(state.rounds.length / 5)) + 1) + " · " + Math.min(20, state.rounds.length + 1) + "/20";
+  } else
   $("roundPill").textContent = editIdx !== null ? "تعديل" : view.result ? "انتهت" : "الجولة " + (state.rounds.length+1) + (view.overtime ? (GAME === "t41" ? " · لـ" + view.target : " · إضافية") : "");
   const bn = $("banner");
   if (view.result) bn.textContent = "🏆 " + nameOf(view.result.team) + " فاز" + (view.result.how==="bags" ? " بالباغز" : view.result.how==="overtime" ? " بالجولة الإضافية" : view.result.how==="bidder" ? " (تعادل، الطالب بيفوز)" : view.result.how==="kaboot" ? " بالكبوت 🔥" : view.result.how==="kabootFail" ? " (كبوت " + pname(view.result.player) + " انكسر)" : "");
+  if (view.result && GAME === "trix" && state.mode !== "team") bn.textContent = "🏆 " + pname(view.result.player) + " فاز";
   else if (view.overtime) bn.textContent = GAME === "t41" ? "الفريقين وصلوا مع بعض: اللعبة صارت لـ " + view.target : "تعادل تام: جولة إضافية";
   else bn.textContent = "";
   renderDealer();
@@ -839,6 +1045,12 @@ function playersBlock(box, title, pickLabel, seatNow){
 function readPlayers(box){ return [...box.querySelectorAll("input[data-seat]")].map(x => x.value.trim()); }
 function renderDealer(){
   for (const t of [1,2]) $("deal"+t).innerHTML = "";
+  if (GAME === "trix"){
+    if (view.result || state.rounds.length >= 20) return;
+    const o = kOwner(state.rounds.length);
+    $("deal"+teamOfSeat(o)).innerHTML = `<span>👑 مملكة ${esc(pname(o))}</span>`;
+    return;
+  }
   if (!hasPlayers() || view.result) return;
   const seat = dealerSeat(), t = teamOfSeat(seat);
   $("deal"+t).innerHTML = `<span>🃏 ${esc(state.players[seat])} بيوزّع</span>`;
@@ -957,9 +1169,10 @@ function showWin(){
   const w = view.result.team, color = w === 1 ? "#2fd3e6" : "#ff7a90";
   const lose = w === 1 ? view.t2 : view.t1, won = w === 1 ? view.t1 : view.t2;
   $("win").style.setProperty("--wc", color);
-  $("winName").textContent = "🎉 " + nameOf(w) + " فاز! 🎉";
-  $("winSub").textContent = state.name1 + " " + view.t1 + "  ·  " + state.name2 + " " + view.t2;
+  $("winName").textContent = "🎉 " + (GAME === "trix" && state.mode !== "team" ? pname(view.result.player) : nameOf(w)) + " فاز! 🎉";
+  $("winSub").textContent = GAME === "trix" ? [0,1,2,3].map(i => pname(i) + " " + view.p[i]).join("  ·  ") : state.name1 + " " + view.t1 + "  ·  " + state.name2 + " " + view.t2;
   $("winSub2").textContent = "بفارق " + (won - lose) + " نقطة بعد " + view.rows.length + " جولة" + (view.result.how === "bags" ? " · فاز بالباغز" : view.result.how === "overtime" ? " · بالجولة الإضافية" : view.result.how === "kaboot" ? " · كبوت من " + pname(view.result.player) + " 🔥" : view.result.how === "kabootFail" ? " · كبوت " + pname(view.result.player) + " انكسر" : "");
+  if (GAME === "trix") $("winSub2").textContent = "بعد 20 لعبة" + (state.mode === "team" ? " · " + state.name1 + " " + view.t1 + " ضد " + state.name2 + " " + view.t2 : "");
   $("win").classList.add("show");
   fireworks(color);
   playWinSound();
@@ -977,6 +1190,7 @@ function hideWin(){ $("win").classList.remove("show"); $("confetti").style.displ
 
 /* ===== الجولة ===== */
 function buildRecord(){
+  if (GAME === "trix") return recordX();
   if (GAME === "t41") return { bids: inputs.bids.map(Number), tricks: inputs.tricks.map(Number) };
   if (GAME === "t61") return { bidder:inputs.bidder, bid:+inputs.bid, tricks:+inputs.tricks };
   const r = {};
@@ -990,6 +1204,7 @@ function buildRecord(){
   return r;
 }
 function validate(){
+  if (GAME === "trix") return validX();
   if (GAME === "t41"){
     for (let i = 0; i < 4; i++){
       if (inputs.bids[i] === "") return "اختار طلب " + pname(i);
@@ -1041,11 +1256,13 @@ function calculateRound(){
   else {
     chime(false);
     if (view.overtime && !wasOT) toast(GAME === "t41" ? "الفريقين وصلوا مع بعض: اللعبة صارت لـ " + view.target : "تعادل بالنقاط والباغز: جولة إضافية");
+    else if (GAME === "trix") toast(state.rounds.length % 5 === 0 && state.rounds.length < 20 ? "✓ خلصت المملكة · هلأ مملكة " + pname(kOwner(state.rounds.length)) : "تم تسجيل اللعبة ✓");
     else toast(hasPlayers() ? "✓ التوزيع هلأ على " + state.players[dealerSeat()] + " (" + nameOf(teamOfSeat(dealerSeat())) + ")" : "تم تسجيل الجولة ✓");
   }
 }
 function loadRecord(r){
   blankInputs();
+  if (GAME === "trix"){ inputs.c = r.c; inputs.king = { ...r.king }; inputs.queens = r.queens.map(q => ({ ...q })); inputs.dia = r.dia.map(String); inputs.lt = r.lt.map(String); inputs.order = r.order.slice(); inputs.auto = -1; return; }
   if (GAME === "t41"){ inputs.bids = r.bids.map(String); inputs.tricks = r.tricks.map(String); inputs.auto = -1; return; }
   if (GAME === "t61"){ inputs.bidder = r.bidder; inputs.bid = String(r.bid); inputs.tricks = String(r.tricks); return; }
   for (const t of [1,2]){
@@ -1083,8 +1300,22 @@ function zeroTag(type, st){
   if (type === "none") return "";
   return (type === "blind" ? "أعمى" : "صفر") + (st === "success" ? " ✓" : " ✗");
 }
+function showHistoryX(){
+  const v = evaluate(state.rounds);
+  let h = `<h3>سجل اللعبة</h3><table class="histx"><tr><th>#</th><th>اللعبة</th>${[0,1,2,3].map(i => `<th>${esc(pname(i))}</th>`).join("")}</tr>`;
+  v.rows.forEach((row, i) => {
+    if (i % 5 === 0) h += `<tr><td colspan="6" style="color:var(--gold);text-align:center;font-size:12px;font-weight:800">👑 مملكة ${esc(pname(row.r.owner))}</td></tr>`;
+    h += `<tr><td class="n">${i+1}<br><button class="hedit" data-i="${i}">✏️</button></td><td style="font-size:12px;font-weight:800">${cName(row.r.c)}</td>` +
+      [0,1,2,3].map(k => { const d = row.d[k]; return `<td><span dir="ltr" class="${d>0?"pos":d<0?"neg":""}">${d ? (d>0?"+":"") + d : "·"}</span><span class="tag" dir="ltr">${row.p[k]}</span></td>`; }).join("") + `</tr>`;
+  });
+  if (state.mode === "team") h += `<tr><td colspan="6" style="font-weight:900">${esc(state.name1)} ${v.t1} · ${esc(state.name2)} ${v.t2}</td></tr>`;
+  $("histContent").innerHTML = h + "</table>";
+  $("histContent").querySelectorAll(".hedit").forEach(b => b.onclick = () => editRound(+b.dataset.i));
+  openModal("histModal");
+}
 function showHistory(){
   if (!state.rounds.length){ toast("ما في جولات بعد"); return; }
+  if (GAME === "trix"){ showHistoryX(); return; }
   const v = evaluate(state.rounds);
   let h = `<h3>سجل اللعبة</h3><table class="hist"><tr><th>#</th><th class="c1">${esc(state.name1)}</th><th class="c2">${esc(state.name2)}</th></tr>`;
   v.rows.forEach((row,i) => {
@@ -1119,14 +1350,16 @@ function showHistory(){
   openModal("histModal");
 }
 let pickGame = GAME;
-function setPickGame(g){ pickGame = g; document.querySelectorAll("#gpick button").forEach(b => b.classList.toggle("on", b.dataset.g === g)); }
+let pickMode = "ind";
+function setPickGame(g){ pickGame = g; document.querySelectorAll("#gpick button").forEach(b => b.classList.toggle("on", b.dataset.g === g)); $("mpick").classList.toggle("show", g === "trix"); setPickMode(pickMode); }
+function setPickMode(m){ pickMode = m; document.querySelectorAll("#mpick button").forEach(b => b.classList.toggle("on", b.dataset.m === m)); }
 function namesFromPlayers(){
   state.name1 = (state.players[0] || "").trim() || "الفريق 1";
   state.name2 = (state.players[1] || "").trim() || "الفريق 2";
   if (state.name1 === state.name2) state.name2 += " 2";
 }
 function startGame(){
-  if (pickGame === "t41" && readPlayers($("startPlayers")).some(n => !n)){ toast("طرنيب 41 بدها أسماء اللاعبين الأربعة", true); return; }
+  if ((pickGame === "t41" || pickGame === "trix") && readPlayers($("startPlayers")).some(n => !n)){ toast(GAMES[pickGame].name + " بدها أسماء اللاعبين الأربعة", true); return; }
   if (pickGame !== GAME){ GAME = pickGame; state = freshState(); editIdx = null; blankInputs(); }
   state.rounds = state.started ? state.rounds : [];
   state.name1 = ($("startName1").value||"").trim() || "الفريق 1";
@@ -1135,6 +1368,7 @@ function startGame(){
   state.players = readPlayers($("startPlayers"));
   namesFromPlayers();
   state.firstDealer = pickSeat;
+  state.mode = pickGame === "trix" ? pickMode : "ind";
   state.started = true; save(); closeModal("startModal"); render();
 }
 function newGame(){
@@ -1168,6 +1402,8 @@ function switchGame(g){
 buildEntry();
 buildEntryT();
 buildEntryF();
+buildEntryX();
+document.querySelectorAll("#mpick button").forEach(b => b.onclick = () => setPickMode(b.dataset.m));
 document.querySelectorAll("#gpick button").forEach(b => b.onclick = () => setPickGame(b.dataset.g));
 $("mSwitch").onclick = () => {
   closeModal("menuModal");
