@@ -63,7 +63,8 @@ button:active{transform:scale(.96)}
 .team .name{font-weight:800;font-size:14px;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .team .crown{position:absolute;top:5px;inset-inline-start:8px;font-size:14px;opacity:0;transition:.3s}
 .team.lead .crown{opacity:1}
-.pts{display:inline-block;font-size:36px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.pts .bg{font-size:.62em;opacity:.8;font-weight:800}
+.pts{direction:ltr;unicode-bidi:isolate;display:inline-block;font-size:36px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
 .pts.neg{color:var(--bad)}
 .delta{display:inline-block;vertical-align:middle;margin-inline-start:4px;direction:ltr;unicode-bidi:isolate;font-size:12px;font-weight:800;padding:0 8px;border-radius:999px}
 .delta.up{background:rgba(52,210,123,.14);color:var(--ok)}
@@ -480,14 +481,13 @@ function render(){
   for (const t of [1,2]){
     const pts = t===1 ? view.t1 : view.t2, bags = t===1 ? view.b1 : view.b2, other = t===1 ? view.t2 : view.t1;
     $("name"+t).textContent = nameOf(t);
-    $("pts"+t).textContent = pts;
+    $("pts"+t).innerHTML = pts + '<span class="bg">,' + bags + '</span>';
     $("pts"+t).classList.toggle("neg", pts < 0);
     $("goal"+t).style.width = Math.max(0, Math.min(100, pts/50*100)) + "%";
     $("team"+t).classList.toggle("lead", state.rounds.length > 0 && pts > other);
     const d = last ? (t===1 ? last.d1 : last.d2) : null;
     const de = $("delta"+t);
-    de.textContent = d === null ? "" : (d>0?"+":"") + d;
-    de.className = "delta " + (d === null ? "" : d > 0 ? "up" : d < 0 ? "down" : "");
+    de.textContent = ""; de.className = "delta"; de.style.display = "none";
     let pips = "<small>باغز</small>";
     for (let i=0;i<10;i++) pips += `<span class="pip${i<bags?" on":""}"></span>`;
     const bg = $("bags"+t);
