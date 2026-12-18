@@ -251,6 +251,7 @@ table.histx td{padding:6px 2px;border-top:1px solid var(--line);text-align:cente
 .fhead,.frow{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:6px;align-items:center}
 .fhead{font-size:12px;font-weight:800;color:var(--muted);text-align:center;margin-bottom:4px}
 .frow{margin-top:6px}
+.frow .mbtn{height:42px;font-size:14px}
 .frow .pn{font-weight:900;font-size:14px;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .frow .stepper{padding:3px;gap:3px;border-radius:12px}
 .frow .stepper button.pm{width:26px;height:36px;font-size:18px;border-radius:9px}
@@ -426,7 +427,7 @@ tr.ignored td{opacity:.4}
     <b>الكبوت (13):</b> إذا لاعب طلب كبوت وجابه بيفوز فريقه فورًا، وإذا خسره بيخسر فريقه فورًا.<br>
     <b>الشريك صفر:</b> بينحسب موجب بس إذا نزل للصفر من الموجب. إذا طلع للصفر من السالب، بتكمل اللعبة لحتى يصير موجب.<br>
     <b>إذا الفريقين وصلوا مع بعض:</b> بتصير اللعبة لـ 51، أو بيفوز الفريق اللي بيضل فوق 41 إذا التاني نزل تحته.<br><br>
-    مجموع لفات الأربعة لازم يكون 13، ولما تدخل لفات تلاتة، الرابع بيتعبّى لحاله.
+    بكل جولة بتسجّل طلب كل لاعب، وبعدين بتحدد إذا جاب أو ما جاب.
   </div>
   <div class="help" id="helpB">
     <b>الفوز:</b> أول فريق يوصل 50 نقطة، أو إذا صار الفرق 50 نقطة. إذا تعادلوا عند 50 بيفوز صاحب الباغز الأكثر، وإذا تعادلوا بالباغز كمان بتنلعب جولة إضافية.<br>
@@ -467,7 +468,7 @@ let inputs, autoFilled, view, editIdx = null;
 
 function blankInputs(){
   if (GAME === "t61"){ inputs = { bidder:0, bid:"", tricks:"" }; autoFilled = { 1:false, 2:false }; return; }
-  if (GAME === "t41"){ inputs = { bids:["","","",""], tricks:["","","",""], auto:-1 }; autoFilled = { 1:false, 2:false }; return; }
+  if (GAME === "t41"){ inputs = { bids:["","","",""], made:["","","",""], tricks:["","","",""], auto:-1 }; autoFilled = { 1:false, 2:false }; return; }
   if (GAME === "trix"){ inputs = { namer:-1, buyer:-1, price:"", c:"", king:{ taker:-1, dbl:-1 }, queens:[0,1,2,3].map(() => ({ taker:-1, dbl:-1 })), dia:["","","",""], lt:["","","",""], auto:-1, order:[] }; autoFilled = { 1:false, 2:false }; return; }
   const b = () => ({ bid:"", tricks:"", nil:"none", nilS:"", ex:"none", exS:"" });
   inputs = { 1:b(), 2:b() }; autoFilled = { 1:false, 2:false };
@@ -527,7 +528,8 @@ function evaluateT(rounds){
 /* ===== طرنيب 41 ===== */
 // above30: إذا اللاعب 30 أو أكثر، الـ5 والـ6 بينحسبوا بدون مضاعفة
 const pts41 = (bid, above30) => bid >= 10 ? bid * 4 : bid === 9 ? 27 : (above30 && bid <= 6) ? bid : bid >= 5 ? bid * 2 : bid;
-function scoreF(r, before){ return r.bids.map((b, i) => { const v = pts41(b, before && before[i] >= 30); return r.tricks[i] >= b ? v : -v; }); }
+const madeF = (r, i) => r.made ? !!r.made[i] : r.tricks[i] >= r.bids[i];   // الجولات القديمة كانت بعدد اللفات
+function scoreF(r, before){ return r.bids.map((b, i) => { const v = pts41(b, before && before[i] >= 30); return madeF(r, i) ? v : -v; }); }
 function evaluateF(rounds){
   const p = [0,0,0,0], lastNZ = [0,0,0,0]; let result = null, target = 41; const rows = [];
   // الشريك "موجب": فوق الصفر، أو صفر بس إذا نزل عليه من الموجب
@@ -541,7 +543,7 @@ function evaluateF(rounds){
     const kab = [0,1,2,3].find(i => r.bids[i] === 13);
     if (kab !== undefined){
       const kt = kab % 2 === 0 ? 1 : 2;
-      result = r.tricks[kab] >= 13 ? { team: kt, how:"kaboot", player: kab } : { team: kt === 1 ? 2 : 1, how:"kabootFail", player: kab };
+      result = madeF(r, kab) ? { team: kt, how:"kaboot", player: kab } : { team: kt === 1 ? 2 : 1, how:"kabootFail", player: kab };
       break;
     }
     const a1 = qual(1, target), a2 = qual(2, target);
@@ -741,11 +743,13 @@ function buildEntryF(){
       <button class="pm" data-fi="${i}" data-ff="${f}" data-a="+1">+</button>
       <button class="val" id="F${f}V${i}" data-fi="${i}" data-ff="${f}" data-a="pad">—</button>
       <button class="pm" data-fi="${i}" data-ff="${f}" data-a="-1">−</button></div>`;
-  let h = `<div class="colF"><div class="fhead"><span>اللاعب</span><span>الطلب</span><span>أخد</span></div>`;
-  for (let i = 0; i < 4; i++) h += `<div class="frow t${i%2===0?1:2}"><div class="pn" id="Fn${i}"></div>${st(i,"bids")}${st(i,"tricks")}</div>`;
-  h += `<div class="sum" id="sumF" style="display:block"></div></div>`;
+  let h = `<div class="colF"><div class="fhead"><span>اللاعب</span><span>الطلب</span><span>النتيجة</span></div>`;
+  for (let i = 0; i < 4; i++) h += `<div class="frow t${i%2===0?1:2}"><div class="pn" id="Fn${i}"></div>${st(i,"bids")}<button class="zbtn mbtn" id="FM${i}" data-fm="${i}"></button></div>`;
+  h += `</div>`;
   $("entryF").innerHTML = h;
   $("entryF").addEventListener("click", e => {
+    const m = e.target.closest("button[data-fm]");
+    if (m){ const i = +m.dataset.fm; inputs.made[i] = inputs.made[i] === "y" ? "n" : "y"; renderInputs(); return; }
     const b = e.target.closest("button[data-ff]");
     if (!b) return;
     const i = +b.dataset.fi, f = b.dataset.ff, a = b.dataset.a, min = f === "bids" ? 2 : 0;
@@ -787,17 +791,12 @@ function openPadF(i, f){
 function renderInputsF(){
   for (let i = 0; i < 4; i++){
     $("Fn"+i).textContent = pname(i);
-    for (const f of ["bids","tricks"]){
-      const el = $("F"+f+"V"+i), v = inputs[f][i], auto = f === "tricks" && i === inputs.auto && v !== "";
-      el.textContent = v === "" ? "—" : v;
-      el.classList.toggle("set", v !== "" && !auto);
-      el.classList.toggle("auto", auto);
-    }
+    const el = $("FbidsV"+i), v = inputs.bids[i];
+    el.textContent = v === "" ? "—" : v; el.classList.toggle("set", v !== "");
+    const mb = $("FM"+i), m = inputs.made[i];
+    mb.textContent = m === "y" ? "✓ جاب" : m === "n" ? "✗ ما جاب" : "جاب؟";
+    mb.className = "zbtn mbtn " + (m === "y" ? "ok" : m === "n" ? "bad" : "ask");
   }
-  const has = inputs.tricks.some(v => v !== ""), sum = inputs.tricks.reduce((a, v) => a + (Number(v)||0), 0);
-  const s = $("sumF");
-  s.textContent = (has && sum === 13 ? "✓ " : "") + "مجموع اللفات " + sum + " / 13";
-  s.className = "sum " + (!has ? "" : sum === 13 ? "ok" : "bad");
 }
 
 function buildEntryX(){
@@ -1260,7 +1259,7 @@ function hideWin(){ $("win").classList.remove("show"); $("confetti").style.displ
 /* ===== الجولة ===== */
 function buildRecord(){
   if (GAME === "trix") return recordX();
-  if (GAME === "t41") return { bids: inputs.bids.map(Number), tricks: inputs.tricks.map(Number) };
+  if (GAME === "t41") return { bids: inputs.bids.map(Number), made: inputs.made.map(m => m === "y") };
   if (GAME === "t61") return { bidder:inputs.bidder, bid:+inputs.bid, tricks:+inputs.tricks };
   const r = {};
   for (const t of [1,2]){
@@ -1277,11 +1276,9 @@ function validate(){
   if (GAME === "t41"){
     for (let i = 0; i < 4; i++){
       if (inputs.bids[i] === "") return "اختار طلب " + pname(i);
-      if (inputs.tricks[i] === "") return "اختار لفات " + pname(i);
+      if (inputs.made[i] === "") return "حدد إذا " + pname(i) + " جاب طلبه أو لا";
     }
     if (!inputs.bids.some(b => Number(b) >= 5)) return "لازم لاعب واحد على الأقل يطلب 5 أو أكثر";
-    const sum = inputs.tricks.reduce((a, v) => a + Number(v), 0);
-    if (sum !== 13) return "مجموع اللفات لازم يكون 13 (هلأ " + sum + ")";
     return null;
   }
   if (GAME === "t61"){
@@ -1333,7 +1330,7 @@ function calculateRound(){
 function loadRecord(r){
   blankInputs();
   if (GAME === "trix"){ inputs.namer = r.namer !== undefined ? r.namer : -1; inputs.buyer = r.buyer !== undefined ? r.buyer : -1; inputs.price = r.price ? String(r.price) : ""; inputs.c = r.c; inputs.king = { ...r.king }; inputs.queens = r.queens.map(q => ({ ...q })); inputs.dia = r.dia.map(String); inputs.lt = r.lt.map(String); inputs.order = r.order.slice(); inputs.auto = -1; return; }
-  if (GAME === "t41"){ inputs.bids = r.bids.map(String); inputs.tricks = r.tricks.map(String); inputs.auto = -1; return; }
+  if (GAME === "t41"){ inputs.bids = r.bids.map(String); inputs.made = r.bids.map((b, i) => madeF(r, i) ? "y" : "n"); return; }
   if (GAME === "t61"){ inputs.bidder = r.bidder; inputs.bid = String(r.bid); inputs.tricks = String(r.tricks); return; }
   for (const t of [1,2]){
     const I = inputs[t];
@@ -1397,7 +1394,7 @@ function showHistory(){
     const cellF = t => {
       const r = row.r, seats = t === 1 ? [0,2] : [1,3];
       return `<td>` + seats.map(i => { const d = row.d[i];
-        return `<span class="tag" style="color:var(--text)">${esc(pname(i))} <span dir="ltr" class="${d>0?"pos":"neg"}">${d>0?"+":""}${d}</span> <span class="tot" dir="ltr">(${row.p[i]})</span></span><span class="tag">طلب ${r.bids[i]} · أخد ${r.tricks[i]}</span>`; }).join("") + `</td>`;
+        return `<span class="tag" style="color:var(--text)">${esc(pname(i))} <span dir="ltr" class="${d>0?"pos":"neg"}">${d>0?"+":""}${d}</span> <span class="tot" dir="ltr">(${row.p[i]})</span></span><span class="tag">طلب ${r.bids[i]} · ${madeF(r, i) ? "جاب ✓" : "ما جاب ✗"}</span>`; }).join("") + `</td>`;
     };
     const cell = t => {
       if (GAME === "t41") return cellF(t);
@@ -1411,7 +1408,7 @@ function showHistory(){
   });
   for (let i = v.rows.length; i < state.rounds.length; i++){
     const r = state.rounds[i];
-    const c = t => GAME === "t41" ? `<td><span class="tag">${(t===1?[0,2]:[1,3]).map(i => pname(i) + " " + r.bids[i] + "/" + r.tricks[i]).join(" · ")}</span></td>` : GAME === "t61" ? `<td><span class="tag">${t === r.bidder ? "طالب " + r.bid + " · أخد " + r.tricks : "خصم"}</span></td>` : `<td><span class="tag">طلب ${r["bid"+t]||"—"} · أخد ${r["tricks"+t]}</span></td>`;
+    const c = t => GAME === "t41" ? `<td><span class="tag">${(t===1?[0,2]:[1,3]).map(i => pname(i) + " " + r.bids[i] + (madeF(r, i) ? "✓" : "✗")).join(" · ")}</span></td>` : GAME === "t61" ? `<td><span class="tag">${t === r.bidder ? "طالب " + r.bid + " · أخد " + r.tricks : "خصم"}</span></td>` : `<td><span class="tag">طلب ${r["bid"+t]||"—"} · أخد ${r["tricks"+t]}</span></td>`;
     h += `<tr class="ignored"><td class="n">${i+1}<br><button class="hedit" data-i="${i}">✏️</button></td>${c(1)}${c(2)}</tr>`;
   }
   if (v.rows.length < state.rounds.length) h += `<tr><td colspan="3" class="tag">الجولات الباهتة ما انحسبت لأن اللعبة خلصت قبلها</td></tr>`;
