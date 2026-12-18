@@ -266,6 +266,8 @@ body.g-t41 .team{padding-top:24px}
 body.g-t41 .team .crown{top:3px;inset-inline-start:50%;transform:translateX(50%)}
 
 /* مناف 💀 */
+.team.mskull::before{content:"💀";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:84px;opacity:.13;pointer-events:none}
+.team.mskull > *:not(.crown){position:relative}
 body.manaf::before{opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110'%3E%3Ctext x='10' y='40' font-size='28'%3E💀%3C/text%3E%3Ctext x='62' y='95' font-size='28'%3E💀%3C/text%3E%3C/svg%3E")}
 #manafFx{display:none;margin-bottom:6px}
 #manafFx.on{display:block}
@@ -1056,6 +1058,7 @@ function applyGameUI(){
   for (const g of ["bastoni","t61","t41","trix"]) document.body.classList.toggle("g-" + g, GAME === g);
   document.body.classList.toggle("ind", GAME === "trix" && state.mode !== "team");
   document.body.classList.toggle("manaf", manafSeat() >= 0);
+  for (const t of [1,2]) $("team"+t).classList.toggle("mskull", manafSeat() >= 0 && teamOfSeat(manafSeat()) === t);
   const gname = GAME === "trix" && state.mode === "low" ? "درزية" : GAMES[GAME].name;
   $("brandName").textContent = gname; $("brandSuit").textContent = GAMES[GAME].suit;
   document.title = "لوروب · " + gname;
@@ -1075,7 +1078,8 @@ function render(){
       $("pts"+t).innerHTML = (t === 1 ? row(0) + row(2) : row(1) + row(3)) + (state.mode === "team" ? `<div class="ttot">المجموع ${t === 1 ? view.t1 : view.t2}</div>` : "");
     } else
     if (GAME === "t41"){
-      const row = i => { const v = view.p[i]; return `<div class="p41"><span>${esc(pname(i))}</span><b class="${v<0?"neg":v>=41?"hit":""}">${v}</b></div>`; };
+      const ms = manafSeat();
+      const row = i => { const v = view.p[i]; return `<div class="p41"><span>${i === ms ? "💀 " : ""}${esc(pname(i))}</span><b class="${v<0?"neg":v>=41?"hit":""}">${v}</b></div>`; };
       $("pts"+t).innerHTML = t === 1 ? row(0) + row(2) : row(1) + row(3);
     } else
     $("pts"+t).innerHTML = GAME === "t61" ? String(pts) : pts + '<span class="bg ' + bc + '">,' + bags + '</span>';
