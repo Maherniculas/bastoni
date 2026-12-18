@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#06100e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -27,7 +27,8 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
-html,body{overflow-x:hidden;max-width:100%}
+html,body{overflow-x:hidden;max-width:100%;touch-action:manipulation}
+button,input,.stepper,.chip{touch-action:manipulation}
 html,body{margin:0}
 body{
   min-height:100vh;color:var(--text);
@@ -215,10 +216,12 @@ body:not(.g-t41) #entryF, body:not(.g-t41) #helpF{display:none}
 .frow .stepper .val{height:36px;font-size:19px;border-radius:9px}
 .p41{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:0 6px;line-height:1.25}
 .p41 span{font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.p41 b{font-size:26px;font-weight:900;direction:ltr;unicode-bidi:isolate}
+.p41 b{font-size:26px;font-weight:900;direction:ltr;unicode-bidi:isolate;color:var(--text)}
 .p41 b.neg{color:var(--bad)} .p41 b.hit{color:var(--gold)}
 body.g-t41 .pts{display:block;margin-top:4px}
 body.g-t41 .team .name{display:none}
+body.g-t41 .team{padding-top:24px}
+body.g-t41 .team .crown{top:3px;inset-inline-start:50%;transform:translateX(50%)}
 
 /* وضع التعديل */
 .editbar{display:none;align-items:center;gap:8px;margin-bottom:8px;padding:8px 10px;border-radius:14px;
