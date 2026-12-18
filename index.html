@@ -281,9 +281,7 @@ tr.ignored td{opacity:.4}
     <button type="button" data-g="bastoni"><span class="ic">♠</span>بستوني</button>
     <button type="button" data-g="t61"><span class="ic">♥</span>طرنيب 61</button>
   </div>
-  <input class="field-in in-t1" id="startName1" placeholder="اسم الفريق الأول" maxlength="18" autocomplete="off">
-  <div class="vs">ضد</div>
-  <input class="field-in in-t2" id="startName2" placeholder="اسم الفريق الثاني" maxlength="18" autocomplete="off">
+  <div style="display:none"><input id="startName1"><input id="startName2"></div>
   <div id="startPlayers"></div>
   <button class="btn gold" id="startBtn">يلا نبدأ</button>
 </div></div>
@@ -684,7 +682,7 @@ function playersBlock(box, title, pickLabel, seatNow){
   let h = `<div class="pl-title">${title}</div><div class="pl-grid">`;
   for (let i = 0; i < 4; i++){
     const t = teamOfSeat(i);
-    h += `<div><div class="pl-num">${i+1} · ${t===1?"الفريق الأول":"الفريق الثاني"}</div><input class="field-in in-t${t}" data-seat="${i}" maxlength="14" autocomplete="off" placeholder="اللاعب ${i+1}" value="${esc(state.players[i]||"")}"></div>`;
+    h += `<div><div class="pl-num">${i+1} · ${t===1?"الفريق الأول":"الفريق الثاني"}${i<2?" (اسم الفريق)":""}</div><input class="field-in in-t${t}" data-seat="${i}" maxlength="14" autocomplete="off" placeholder="اللاعب ${i+1}" value="${esc(state.players[i]||"")}"></div>`;
   }
   h += `</div><div class="pl-title">${pickLabel}</div><div class="dealpick"></div>`;
   box.innerHTML = h;
@@ -963,6 +961,11 @@ function showHistory(){
 }
 let pickGame = GAME;
 function setPickGame(g){ pickGame = g; document.querySelectorAll("#gpick button").forEach(b => b.classList.toggle("on", b.dataset.g === g)); }
+function namesFromPlayers(){
+  state.name1 = (state.players[0] || "").trim() || "الفريق 1";
+  state.name2 = (state.players[1] || "").trim() || "الفريق 2";
+  if (state.name1 === state.name2) state.name2 += " 2";
+}
 function startGame(){
   if (pickGame !== GAME){ GAME = pickGame; state = freshState(); editIdx = null; blankInputs(); }
   state.rounds = state.started ? state.rounds : [];
@@ -970,6 +973,7 @@ function startGame(){
   state.name2 = ($("startName2").value||"").trim() || "الفريق 2";
   if (state.name1 === state.name2) state.name2 += " 2";
   state.players = readPlayers($("startPlayers"));
+  namesFromPlayers();
   state.firstDealer = pickSeat;
   state.started = true; save(); closeModal("startModal"); render();
 }
@@ -978,7 +982,7 @@ function newGame(){
     state.rounds = []; state.started = false; editIdx = null; save(); hideWin(); blankInputs(); render();
     $("startName1").value = state.name1 === "الفريق 1" ? "" : state.name1;
     $("startName2").value = state.name2 === "الفريق 2" ? "" : state.name2;
-    playersBlock($("startPlayers"), "اللاعبين بالترتيب حول الطاولة (اختياري)", "مين بيوزّع أول؟", 0);
+    playersBlock($("startPlayers"), "اللاعبين بالترتيب حول الطاولة", "مين بيوزّع أول؟", 0);
     setPickGame(GAME);
     openModal("startModal");
   };
@@ -996,7 +1000,7 @@ function switchGame(){
   if (!state.started){
     $("startName1").value = state.name1 === "الفريق 1" ? "" : state.name1;
     $("startName2").value = state.name2 === "الفريق 2" ? "" : state.name2;
-    playersBlock($("startPlayers"), "اللاعبين بالترتيب حول الطاولة (اختياري)", "مين بيوزّع أول؟", 0);
+    playersBlock($("startPlayers"), "اللاعبين بالترتيب حول الطاولة", "مين بيوزّع أول؟", 0);
     setPickGame(GAME); openModal("startModal");
   }
 }
@@ -1020,6 +1024,7 @@ $("mPlayers").onclick = () => {
 };
 $("playersSave").onclick = () => {
   state.players = readPlayers($("midPlayers"));
+  namesFromPlayers();
   state.firstDealer = ((pickSeat - state.rounds.length) % 4 + 4) % 4;
   save(); closeModal("playersModal"); render();
   if (hasPlayers()) toast("🃏 التوزيع على " + state.players[dealerSeat()]); else toast("لازم تكتب أسماء الأربعة", true);
@@ -1052,7 +1057,7 @@ document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e =
 
 load();
 setPickGame(GAME);
-playersBlock($("startPlayers"), "اللاعبين بالترتيب حول الطاولة (اختياري)", "مين بيوزّع أول؟", state.firstDealer || 0);
+playersBlock($("startPlayers"), "اللاعبين بالترتيب حول الطاولة", "مين بيوزّع أول؟", state.firstDealer || 0);
 loadWinSound();
 blankInputs();
 render();
