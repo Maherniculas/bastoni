@@ -157,6 +157,19 @@ table.hist .n{color:var(--muted);font-weight:800}
 .tag{display:block;font-size:11px;color:var(--muted);font-weight:600}
 th.c1{color:var(--t1)} th.c2{color:var(--t2)}
 
+/* الموزّع */
+.dealer{min-height:24px;margin-top:6px;font-size:13px;font-weight:900;color:var(--ink);display:flex;justify-content:center}
+.dealer span{background:var(--c);border-radius:999px;padding:1px 12px;box-shadow:0 0 14px var(--soft);animation:dpop .4s ease}
+@keyframes dpop{from{transform:scale(.6);opacity:0}}
+.pl-title{font-size:13px;font-weight:800;color:var(--muted);text-align:center;margin:16px 0 0}
+.pl-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pl-grid .field-in{height:46px;font-size:15px;margin-top:8px}
+.pl-num{font-size:11px;color:var(--muted);font-weight:800;text-align:center;margin-top:6px}
+.dealpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.dealpick button{height:42px;border-radius:12px;background:#0c1a17;border:1px solid var(--line);font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.dealpick button.t1.on{background:var(--t1);color:var(--t1-ink);border-color:transparent}
+.dealpick button.t2.on{background:var(--t2);color:var(--t2-ink);border-color:transparent}
+
 /* وضع التعديل */
 .editbar{display:none;align-items:center;gap:8px;margin-bottom:8px;padding:8px 10px;border-radius:14px;
   background:rgba(245,196,81,.12);border:1px solid rgba(245,196,81,.45);font-weight:800;font-size:14px;color:var(--gold)}
@@ -203,8 +216,8 @@ tr.ignored td{opacity:.4}
       <button class="icon-btn" id="menuBtn" aria-label="القائمة">⋯</button>
     </div>
     <div class="board">
-      <div class="team t1" id="team1"><span class="crown">👑</span><div class="name" id="name1"></div><div><span class="pts" id="pts1">0</span><span class="delta" id="delta1"></span></div><div class="goal"><i id="goal1"></i></div><div class="bags" id="bags1"></div></div>
-      <div class="team t2" id="team2"><span class="crown">👑</span><div class="name" id="name2"></div><div><span class="pts" id="pts2">0</span><span class="delta" id="delta2"></span></div><div class="goal"><i id="goal2"></i></div><div class="bags" id="bags2"></div></div>
+      <div class="team t1" id="team1"><span class="crown">👑</span><div class="name" id="name1"></div><div><span class="pts" id="pts1">0</span><span class="delta" id="delta1"></span></div><div class="goal"><i id="goal1"></i></div><div class="bags" id="bags1"></div><div class="dealer" id="deal1"></div></div>
+      <div class="team t2" id="team2"><span class="crown">👑</span><div class="name" id="name2"></div><div><span class="pts" id="pts2">0</span><span class="delta" id="delta2"></span></div><div class="goal"><i id="goal2"></i></div><div class="bags" id="bags2"></div><div class="dealer" id="deal2"></div></div>
     </div>
     <div class="banner" id="banner"></div>
   </div>
@@ -234,6 +247,7 @@ tr.ignored td{opacity:.4}
   <input class="field-in in-t1" id="startName1" placeholder="اسم الفريق الأول" maxlength="18" autocomplete="off">
   <div class="vs">ضد</div>
   <input class="field-in in-t2" id="startName2" placeholder="اسم الفريق الثاني" maxlength="18" autocomplete="off">
+  <div id="startPlayers"></div>
   <button class="btn gold" id="startBtn">يلا نبدأ</button>
 </div></div>
 
@@ -249,7 +263,15 @@ tr.ignored td{opacity:.4}
   <button class="btn" id="mClear">🧹 تفريغ الإدخالات</button>
   <button class="btn" id="mHelp">❓ شرح الحساب</button>
   <button class="btn" id="mSound">🎵 نغمة الفوز</button>
+  <button class="btn" id="mPlayers">🃏 اللاعبين والتوزيع</button>
   <button class="btn red" id="mNew">🔄 لعبة جديدة</button>
+</div></div>
+
+<!-- اللاعبين -->
+<div class="modal" id="playersModal"><div class="sheet"><div class="grab"></div>
+  <h3>🃏 اللاعبين والتوزيع</h3>
+  <div id="midPlayers"></div>
+  <button class="btn gold" id="playersSave">حفظ</button>
 </div></div>
 
 <!-- نغمة الفوز -->
@@ -299,7 +321,7 @@ tr.ignored td{opacity:.4}
 const $ = id => document.getElementById(id);
 const KEY = "bastoni_game_v2";
 
-let state = { name1:"الفريق 1", name2:"الفريق 2", rounds:[], started:false };
+let state = { name1:"الفريق 1", name2:"الفريق 2", rounds:[], started:false, players:["","","",""], firstDealer:0 };
 let inputs, autoFilled, view, editIdx = null;
 
 function blankInputs(){
@@ -310,7 +332,8 @@ function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e
 function load(){
   try{
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && Array.isArray(s.rounds)){ state.name1 = s.name1 || state.name1; state.name2 = s.name2 || state.name2; state.rounds = s.rounds; state.started = !!s.started; }
+    if (s && Array.isArray(s.rounds)){ state.name1 = s.name1 || state.name1; state.name2 = s.name2 || state.name2; state.rounds = s.rounds; state.started = !!s.started;
+      if (Array.isArray(s.players) && s.players.length === 4) state.players = s.players; state.firstDealer = s.firstDealer || 0; }
   }catch(e){}
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -506,7 +529,39 @@ function render(){
   if (view.result) bn.textContent = "🏆 " + nameOf(view.result.team) + " فاز" + (view.result.how==="bags" ? " بالباغز" : view.result.how==="overtime" ? " بالجولة الإضافية" : "");
   else if (view.overtime) bn.textContent = "تعادل تام: جولة إضافية";
   else bn.textContent = "";
+  renderDealer();
   renderInputs();
+}
+
+/* ===== الموزّع ===== */
+const hasPlayers = () => state.players.every(p => p && p.trim());
+const teamOfSeat = i => i % 2 === 0 ? 1 : 2;              // 1 و3 فريق أول، 2 و4 فريق تاني
+function dealerSeat(){ return (state.firstDealer + state.rounds.length) % 4; }
+let pickSeat = 0;
+function playersBlock(box, title, pickLabel, seatNow){
+  pickSeat = seatNow;
+  let h = `<div class="pl-title">${title}</div><div class="pl-grid">`;
+  for (let i = 0; i < 4; i++){
+    const t = teamOfSeat(i);
+    h += `<div><div class="pl-num">${i+1} · ${t===1?"الفريق الأول":"الفريق الثاني"}</div><input class="field-in in-t${t}" data-seat="${i}" maxlength="14" autocomplete="off" placeholder="اللاعب ${i+1}" value="${esc(state.players[i]||"")}"></div>`;
+  }
+  h += `</div><div class="pl-title">${pickLabel}</div><div class="dealpick"></div>`;
+  box.innerHTML = h;
+  const refresh = () => {
+    const names = [...box.querySelectorAll("input[data-seat]")].map(x => x.value.trim());
+    box.querySelector(".dealpick").innerHTML = names.map((n, i) =>
+      `<button type="button" class="t${teamOfSeat(i)}${i===pickSeat?" on":""}" data-pick="${i}">${esc(n || "اللاعب " + (i+1))}</button>`).join("");
+  };
+  box.addEventListener("input", refresh);
+  box.addEventListener("click", e => { const b = e.target.closest("[data-pick]"); if (b){ pickSeat = +b.dataset.pick; refresh(); } });
+  refresh();
+}
+function readPlayers(box){ return [...box.querySelectorAll("input[data-seat]")].map(x => x.value.trim()); }
+function renderDealer(){
+  for (const t of [1,2]) $("deal"+t).innerHTML = "";
+  if (!hasPlayers() || view.result) return;
+  const seat = dealerSeat(), t = teamOfSeat(seat);
+  $("deal"+t).innerHTML = `<span>🃏 ${esc(state.players[seat])} بيوزّع</span>`;
 }
 
 /* ===== أدوات ===== */
@@ -688,7 +743,7 @@ function calculateRound(){
   else {
     chime(false);
     if (view.overtime && !wasOT) toast("تعادل بالنقاط والباغز: جولة إضافية");
-    else toast("تم تسجيل الجولة ✓");
+    else toast(hasPlayers() ? "✓ التوزيع هلأ على " + state.players[dealerSeat()] + " (" + nameOf(teamOfSeat(dealerSeat())) + ")" : "تم تسجيل الجولة ✓");
   }
 }
 function loadRecord(r){
@@ -755,6 +810,8 @@ function startGame(){
   state.name1 = ($("startName1").value||"").trim() || "الفريق 1";
   state.name2 = ($("startName2").value||"").trim() || "الفريق 2";
   if (state.name1 === state.name2) state.name2 += " 2";
+  state.players = readPlayers($("startPlayers"));
+  state.firstDealer = pickSeat;
   state.started = true; save(); closeModal("startModal"); render();
 }
 function newGame(){
@@ -762,6 +819,7 @@ function newGame(){
     state.rounds = []; state.started = false; editIdx = null; save(); hideWin(); blankInputs(); render();
     $("startName1").value = state.name1 === "الفريق 1" ? "" : state.name1;
     $("startName2").value = state.name2 === "الفريق 2" ? "" : state.name2;
+    playersBlock($("startPlayers"), "اللاعبين بالترتيب حول الطاولة (اختياري)", "مين بيوزّع أول؟", 0);
     openModal("startModal");
   };
   if (state.rounds.length && !view.result) askConfirm("تبدأ لعبة جديدة؟ النتيجة الحالية رح تنمسح.", reset);
@@ -777,6 +835,17 @@ $("menuBtn").onclick = () => openModal("menuModal");
 $("mClear").onclick = () => { blankInputs(); renderInputs(); closeModal("menuModal"); };
 $("mHelp").onclick = () => { closeModal("menuModal"); openModal("helpModal"); };
 $("mNew").onclick = () => { closeModal("menuModal"); newGame(); };
+$("mPlayers").onclick = () => {
+  closeModal("menuModal");
+  playersBlock($("midPlayers"), "اللاعبين بالترتيب حول الطاولة", "مين عم يوزّع هالجولة؟", hasPlayers() ? dealerSeat() : 0);
+  openModal("playersModal");
+};
+$("playersSave").onclick = () => {
+  state.players = readPlayers($("midPlayers"));
+  state.firstDealer = ((pickSeat - state.rounds.length) % 4 + 4) % 4;
+  save(); closeModal("playersModal"); render();
+  if (hasPlayers()) toast("🃏 التوزيع على " + state.players[dealerSeat()]); else toast("لازم تكتب أسماء الأربعة", true);
+};
 $("mSound").onclick = () => { closeModal("menuModal"); openModal("soundModal"); };
 $("soundPick").onclick = () => $("soundFile").click();
 $("soundFile").onchange = async e => {
@@ -804,6 +873,7 @@ document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e =
 }));
 
 load();
+playersBlock($("startPlayers"), "اللاعبين بالترتيب حول الطاولة (اختياري)", "مين بيوزّع أول؟", state.firstDealer || 0);
 loadWinSound();
 blankInputs();
 render();
