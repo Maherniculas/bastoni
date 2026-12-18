@@ -180,6 +180,29 @@ th.c1{color:var(--t1)} th.c2{color:var(--t2)}
 .dealpick button.t1.on{background:var(--t1);color:var(--t1-ink);border-color:transparent}
 .dealpick button.t2.on{background:var(--t2);color:var(--t2-ink);border-color:transparent}
 
+/* اختيار اللعبة */
+.gpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.gpick button{height:58px;border-radius:16px;background:#0c1a17;border:1px solid var(--line);font-weight:900;font-size:17px}
+.gpick button .ic{font-size:20px;margin-inline-end:6px}
+.gpick button.on{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#2a1b00;border-color:transparent}
+/* طرنيب 61 */
+.colT{border-radius:18px;padding:12px 10px;background:var(--glass);border:1px solid var(--line);border-top:3px solid var(--c,var(--gold));--c:var(--gold);--ink:#2a1b00;--soft:rgba(245,196,81,.15)}
+.colT.t1{--c:var(--t1);--ink:var(--t1-ink);--soft:var(--t1-soft)}
+.colT.t2{--c:var(--t2);--ink:var(--t2-ink);--soft:var(--t2-soft)}
+.whoBid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.whoBid button{height:48px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);font-weight:900;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.whoBid button.t1{color:var(--t1)} .whoBid button.t2{color:var(--t2)}
+.whoBid button.t1.on{background:var(--t1);color:var(--t1-ink);border-color:transparent}
+.whoBid button.t2.on{background:var(--t2);color:var(--t2-ink);border-color:transparent}
+.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+.tprev{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tprev div{border-radius:14px;padding:8px;text-align:center;background:rgba(255,255,255,.03);border:1px solid var(--line);font-weight:800;font-size:13px;color:var(--muted)}
+.tprev b{display:block;font-size:22px;direction:ltr;unicode-bidi:isolate;color:var(--text)}
+.tprev b.pos{color:var(--ok)} .tprev b.neg{color:var(--bad)}
+body.g-t61 #entry, body.g-t61 #sum{display:none}
+body.g-bastoni #entryT{display:none}
+body.g-t61 #helpB, body.g-bastoni #helpT{display:none}
+
 /* وضع التعديل */
 .editbar{display:none;align-items:center;gap:8px;margin-bottom:8px;padding:8px 10px;border-radius:14px;
   background:rgba(245,196,81,.12);border:1px solid rgba(245,196,81,.45);font-weight:800;font-size:14px;color:var(--gold)}
@@ -221,7 +244,7 @@ tr.ignored td{opacity:.4}
 <div class="app">
   <div class="head">
     <div class="top">
-      <div class="brand"><span class="suit">♠</span>بستوني <span class="pill" id="roundPill">الجولة 1</span></div>
+      <div class="brand"><span class="suit" id="brandSuit">♠</span><span id="brandName">بستوني</span> <span class="pill" id="roundPill">الجولة 1</span></div>
       <button class="icon-btn" id="histBtn" aria-label="سجل اللعبة">📜</button>
       <button class="icon-btn" id="menuBtn" aria-label="القائمة">⋯</button>
     </div>
@@ -234,6 +257,7 @@ tr.ignored td{opacity:.4}
 
   <div class="editbar" id="editBar"><span id="editTxt"></span><button class="del" id="editDel">حذف الجولة</button><button id="editCancel">إلغاء</button></div>
   <div class="entry" id="entry"></div>
+  <div id="entryT"></div>
   <div class="sum" id="sum">مجموع اللفات 0 / 13</div>
 </div>
 
@@ -253,6 +277,10 @@ tr.ignored td{opacity:.4}
 <div class="modal center" id="startModal"><div class="sheet">
   <div style="text-align:center;font-size:40px;margin-bottom:4px">♠♥♦♣</div>
   <h2>لعبة جديدة</h2>
+  <div class="gpick" id="gpick">
+    <button type="button" data-g="bastoni"><span class="ic">♠</span>بستوني</button>
+    <button type="button" data-g="t61"><span class="ic">♥</span>طرنيب 61</button>
+  </div>
   <input class="field-in in-t1" id="startName1" placeholder="اسم الفريق الأول" maxlength="18" autocomplete="off">
   <div class="vs">ضد</div>
   <input class="field-in in-t2" id="startName2" placeholder="اسم الفريق الثاني" maxlength="18" autocomplete="off">
@@ -273,6 +301,7 @@ tr.ignored td{opacity:.4}
   <button class="btn" id="mHelp">❓ شرح الحساب</button>
   <button class="btn" id="mSound">🎵 نغمة الفوز</button>
   <button class="btn" id="mPlayers">🃏 اللاعبين والتوزيع</button>
+  <button class="btn" id="mSwitch">🔀 تبديل اللعبة</button>
   <button class="btn red" id="mNew">🔄 لعبة جديدة</button>
 </div></div>
 
@@ -299,7 +328,15 @@ tr.ignored td{opacity:.4}
 <!-- الشرح -->
 <div class="modal" id="helpModal"><div class="sheet"><div class="grab"></div>
   <h3>قواعد الحساب</h3>
-  <div class="help">
+  <div class="help" id="helpT">
+    <b>طرنيب 61:</b> أول فريق بيوصل 61 نقطة بيفوز. إذا الفريقين وصلوا بنفس الجولة، بيفوز صاحب النتيجة الأعلى، وإذا تعادلوا بيفوز الفريق اللي كان طالب.<br>
+    <b>الطلب:</b> من 7 لـ 13.<br>
+    <b>إذا الطالب نجح:</b> بياخد عدد اللفات اللي أخدها، والخصم ما بياخد شي.<br>
+    <b>إذا الطالب فشل:</b> بينخصم منه قيمة الطلب، والخصم بياخد عدد لفاته.<br>
+    <b>الكبوت (13):</b> بينحسب متل أي طلب عادي.<br><br>
+    بكل جولة بتختار مين طلب، وقديش طلب، وقديش أخد الطالب من لفات. لفات الخصم بتنحسب لحالها (13 ناقص لفات الطالب).
+  </div>
+  <div class="help" id="helpB">
     <b>الفوز:</b> أول فريق يوصل 50 نقطة، أو إذا صار الفرق 50 نقطة. إذا تعادلوا عند 50 بيفوز صاحب الباغز الأكثر، وإذا تعادلوا بالباغز كمان بتنلعب جولة إضافية.<br>
     <b>الطلب:</b> من 1 لـ 9 بنفس قيمته، ومن 10 وفوق بيتضاعف.<br>
     <b>الصفر:</b> صفر = ±10، صفر أعمى = ±20 (لكل صفر).<br>
@@ -328,19 +365,24 @@ tr.ignored td{opacity:.4}
 (function(){
 "use strict";
 const $ = id => document.getElementById(id);
-const KEY = "bastoni_game_v2";
-
-let state = { name1:"الفريق 1", name2:"الفريق 2", rounds:[], started:false, players:["","","",""], firstDealer:0 };
+let GAME = (function(){ try{ return localStorage.getItem("cards_game") || "bastoni"; }catch(e){ return "bastoni"; } })();
+if (GAME !== "bastoni" && GAME !== "t61") GAME = "bastoni";
+const keyOf = g => g === "t61" ? "t61_game_v1" : "bastoni_game_v2";
+const GAMES = { bastoni:{ name:"بستوني", suit:"♠" }, t61:{ name:"طرنيب 61", suit:"♥" } };
+const freshState = () => ({ name1:"الفريق 1", name2:"الفريق 2", rounds:[], started:false, players:["","","",""], firstDealer:0 });
+let state = freshState();
 let inputs, autoFilled, view, editIdx = null;
 
 function blankInputs(){
+  if (GAME === "t61"){ inputs = { bidder:0, bid:"", tricks:"" }; autoFilled = { 1:false, 2:false }; return; }
   const b = () => ({ bid:"", tricks:"", nil:"none", nilS:"", ex:"none", exS:"" });
   inputs = { 1:b(), 2:b() }; autoFilled = { 1:false, 2:false };
 }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function save(){ try{ localStorage.setItem(keyOf(GAME), JSON.stringify(state)); localStorage.setItem("cards_game", GAME); }catch(e){} }
 function load(){
+  state = freshState();
   try{
-    const s = JSON.parse(localStorage.getItem(KEY));
+    const s = JSON.parse(localStorage.getItem(keyOf(GAME)));
     if (s && Array.isArray(s.rounds)){ state.name1 = s.name1 || state.name1; state.name2 = s.name2 || state.name2; state.rounds = s.rounds; state.started = !!s.started;
       if (Array.isArray(s.players) && s.players.length === 4) state.players = s.players; state.firstDealer = s.firstDealer || 0; }
   }catch(e){}
@@ -366,7 +408,26 @@ function calcTeam(bid, tricks, nilType, nilStatus, extraFlag, extraStatus){
   return { score, extraBags };
 }
 
+/* ===== طرنيب 61 ===== */
+function scoreT(r){
+  const ok = r.tricks >= r.bid, db = ok ? r.tricks : -r.bid, dop = ok ? 0 : 13 - r.tricks;
+  return r.bidder === 1 ? { d1:db, d2:dop } : { d1:dop, d2:db };
+}
+function evaluateT(rounds){
+  let t1=0,t2=0,result=null; const rows=[];
+  for (const r of rounds){
+    const s = scoreT(r); t1 += s.d1; t2 += s.d2;
+    rows.push({ r, d1:s.d1, d2:s.d2, pen1:0, pen2:0, t1, t2, overtime:false });
+    if (t1 >= 61 || t2 >= 61){
+      result = t1 !== t2 ? { team: t1 > t2 ? 1 : 2, how:"score" } : { team: r.bidder, how:"bidder" };
+      break;
+    }
+  }
+  return { t1, t2, b1:0, b2:0, overtime:false, result, rows };
+}
+
 function evaluate(rounds){
+  if (GAME === "t61") return evaluateT(rounds);
   let t1=0,t2=0,b1=0,b2=0,overtime=false,base1=0,base2=0,result=null;
   const rows=[];
   for (const r of rounds){
@@ -445,6 +506,63 @@ function buildEntry(){
   });
 }
 
+function buildEntryT(){
+  const st = (f, label) => `<div><div class="lbl">${label}</div>
+      <div class="stepper" id="T${f}St">
+        <button class="pm" data-tf="${f}" data-a="+1">+</button>
+        <button class="val" id="T${f}V" data-tf="${f}" data-a="pad">—</button>
+        <button class="pm" data-tf="${f}" data-a="-1">−</button>
+      </div></div>`;
+  $("entryT").innerHTML = `<div class="colT" id="colT">
+      <div class="lbl" style="margin-top:0">مين طلب؟</div>
+      <div class="whoBid"><button class="t1" data-who="1" id="who1"></button><button class="t2" data-who="2" id="who2"></button></div>
+      <div class="tgrid">${st("bid","الطلب")}${st("tricks","لفات الطالب")}</div>
+      <div class="tprev" id="tPrev"></div>
+    </div>`;
+  $("entryT").addEventListener("click", e => {
+    const w = e.target.closest("[data-who]");
+    if (w){ inputs.bidder = inputs.bidder === +w.dataset.who ? 0 : +w.dataset.who; renderInputs(); return; }
+    const b = e.target.closest("button[data-tf]");
+    if (!b) return;
+    const f = b.dataset.tf, a = b.dataset.a, min = f === "bid" ? 7 : 0;
+    if (a === "pad"){ openPadT(f); return; }
+    let v = inputs[f];
+    if (v === ""){
+      if (a === "-1") return;
+      v = f === "tricks" ? (inputs.bid !== "" ? Number(inputs.bid) : 7) : 7;
+    } else {
+      v = Number(v) + (a === "+1" ? 1 : -1);
+      if (v < min){ inputs[f] = ""; renderInputs(); return; }
+      if (v > 13) v = 13;
+    }
+    inputs[f] = String(v); renderInputs();
+  });
+}
+function openPadT(f){
+  padTarget = { T:true, f };
+  const min = f === "bid" ? 7 : 0;
+  $("padTitle").textContent = f === "bid" ? "الطلب" : "لفات الطالب";
+  $("padSheet").className = "sheet " + (inputs.bidder ? "t" + inputs.bidder : "");
+  let h = "";
+  for (let n = min; n <= 13; n++) h += `<button data-n="${n}" class="${inputs[f] === String(n) ? "on" : ""}">${n}</button>`;
+  h += `<button data-n="" class="clear">مسح</button>`;
+  $("pad").innerHTML = h;
+  openModal("padModal");
+}
+function renderInputsT(){
+  const I = inputs, c = $("colT");
+  for (const t of [1,2]){ $("who"+t).textContent = nameOf(t); $("who"+t).classList.toggle("on", I.bidder === t); }
+  c.className = "colT" + (I.bidder ? " t" + I.bidder : "");
+  for (const f of ["bid","tricks"]){ const el = $("T"+f+"V"); el.textContent = I[f] === "" ? "—" : I[f]; el.classList.toggle("set", I[f] !== ""); }
+  const pv = $("tPrev");
+  if (I.bidder && I.bid !== "" && I.tricks !== ""){
+    const s = scoreT({ bidder:I.bidder, bid:+I.bid, tricks:+I.tricks });
+    const cell = t => { const d = t === 1 ? s.d1 : s.d2; const tr = t === I.bidder ? +I.tricks : 13 - I.tricks;
+      return `<div>${esc(nameOf(t))} · ${t === I.bidder ? "طالب" : "خصم"} · أخد ${tr}<b class="${d>0?"pos":d<0?"neg":""}">${d>0?"+":""}${d}</b></div>`; };
+    pv.innerHTML = cell(1) + cell(2);
+  } else pv.innerHTML = "";
+}
+
 function setVal(t, f, v){
   const I = inputs[t], o = t === 1 ? 2 : 1;
   I[f] = v;
@@ -471,12 +589,14 @@ function openPad(t, f){
 $("pad") && $("pad").addEventListener("click", e => {
   const b = e.target.closest("button[data-n]");
   if (!b || !padTarget) return;
-  setVal(padTarget.t, padTarget.f, b.dataset.n);
+  if (padTarget.T) inputs[padTarget.f] = b.dataset.n;
+  else setVal(padTarget.t, padTarget.f, b.dataset.n);
   closeModal("padModal"); renderInputs();
 });
 
 const ZNAME = { none:"لا صفر", nil:"صفر", yes:"صفر", blind:"صفر أعمى" };
 function renderInputs(){
+  if (GAME === "t61"){ renderInputsT(); return; }
   for (const t of [1,2]){
     const I = inputs[t], dz = isDoubleZero(I.nil, I.ex);
     $("col"+t).textContent = nameOf(t);
@@ -509,14 +629,22 @@ function renderInputs(){
 }
 
 /* ===== عرض النتيجة ===== */
+function applyGameUI(){
+  document.body.classList.toggle("g-t61", GAME === "t61");
+  document.body.classList.toggle("g-bastoni", GAME !== "t61");
+  $("brandName").textContent = GAMES[GAME].name; $("brandSuit").textContent = GAMES[GAME].suit;
+  document.title = GAMES[GAME].name + " " + GAMES[GAME].suit;
+  $("mSwitch").textContent = "🔀 تبديل اللعبة لـ " + GAMES[GAME === "t61" ? "bastoni" : "t61"].name;
+}
 function render(){
+  applyGameUI();
   view = evaluate(state.rounds);
   const last = view.rows[view.rows.length-1];
   for (const t of [1,2]){
     const pts = t===1 ? view.t1 : view.t2, bags = t===1 ? view.b1 : view.b2, other = t===1 ? view.t2 : view.t1;
     $("name"+t).textContent = nameOf(t);
     const bc = bags>=8 ? "danger" : bags>=6 ? "warn" : "";
-    $("pts"+t).innerHTML = pts + '<span class="bg ' + bc + '">,' + bags + '</span>';
+    $("pts"+t).innerHTML = GAME === "t61" ? String(pts) : pts + '<span class="bg ' + bc + '">,' + bags + '</span>';
     $("pts"+t).classList.toggle("neg", pts < 0);
     $("goal"+t).style.width = Math.max(0, Math.min(100, pts/50*100)) + "%";
     $("team"+t).classList.toggle("lead", state.rounds.length > 0 && pts > other);
@@ -535,7 +663,7 @@ function render(){
   for (const t of [1,2]) $("team"+t).classList.toggle("champ", !!view.result && view.result.team === t);
   $("roundPill").textContent = editIdx !== null ? "تعديل" : view.result ? "انتهت" : "الجولة " + (state.rounds.length+1) + (view.overtime ? " · إضافية" : "");
   const bn = $("banner");
-  if (view.result) bn.textContent = "🏆 " + nameOf(view.result.team) + " فاز" + (view.result.how==="bags" ? " بالباغز" : view.result.how==="overtime" ? " بالجولة الإضافية" : "");
+  if (view.result) bn.textContent = "🏆 " + nameOf(view.result.team) + " فاز" + (view.result.how==="bags" ? " بالباغز" : view.result.how==="overtime" ? " بالجولة الإضافية" : view.result.how==="bidder" ? " (تعادل، الطالب بيفوز)" : "");
   else if (view.overtime) bn.textContent = "تعادل تام: جولة إضافية";
   else bn.textContent = "";
   renderDealer();
@@ -706,6 +834,7 @@ function hideWin(){ $("win").classList.remove("show"); $("confetti").style.displ
 
 /* ===== الجولة ===== */
 function buildRecord(){
+  if (GAME === "t61") return { bidder:inputs.bidder, bid:+inputs.bid, tricks:+inputs.tricks };
   const r = {};
   for (const t of [1,2]){
     const I = inputs[t], dz = isDoubleZero(I.nil, I.ex);
@@ -717,6 +846,12 @@ function buildRecord(){
   return r;
 }
 function validate(){
+  if (GAME === "t61"){
+    if (!inputs.bidder) return "اختار مين طلب";
+    if (inputs.bid === "") return "اختار قيمة الطلب";
+    if (inputs.tricks === "") return "اختار قديش أخد الطالب";
+    return null;
+  }
   for (const t of [1,2]){
     const I = inputs[t], n = nameOf(t), dz = isDoubleZero(I.nil, I.ex);
     if (I.nil !== "none" && !I.nilS) return "حدد إذا الصفر الأول لـ " + n + " نجح أو فشل";
@@ -757,6 +892,7 @@ function calculateRound(){
 }
 function loadRecord(r){
   blankInputs();
+  if (GAME === "t61"){ inputs.bidder = r.bidder; inputs.bid = String(r.bid); inputs.tricks = String(r.tricks); return; }
   for (const t of [1,2]){
     const I = inputs[t];
     I.nil = r["nil"+t]; I.nilS = r["nil"+t+"Status"]; I.ex = r["extraZero"+t]; I.exS = r["extraZero"+t+"Status"];
@@ -797,7 +933,13 @@ function showHistory(){
   const v = evaluate(state.rounds);
   let h = `<h3>سجل اللعبة</h3><table class="hist"><tr><th>#</th><th class="c1">${esc(state.name1)}</th><th class="c2">${esc(state.name2)}</th></tr>`;
   v.rows.forEach((row,i) => {
+    const cellT = t => {
+      const r = row.r, d = t===1?row.d1:row.d2, tot = t===1?row.t1:row.t2;
+      const info = t === r.bidder ? `طالب ${r.bid} · أخد ${r.tricks}` : `خصم · أخد ${13 - r.tricks}`;
+      return `<td><span dir="ltr" class="${d>0?"pos":d<0?"neg":""}">${d>0?"+":""}${d}</span> <span class="tot" dir="ltr">(${tot})</span><span class="tag">${info}</span></td>`;
+    };
     const cell = t => {
+      if (GAME === "t61") return cellT(t);
       const r = row.r, d = t===1?row.d1:row.d2, tot = t===1?row.t1:row.t2, pen = t===1?row.pen1:row.pen2;
       const tags = [zeroTag(r["nil"+t], r["nil"+t+"Status"]), zeroTag(r["extraZero"+t], r["extraZero"+t+"Status"])].filter(Boolean).join(" · ");
       return `<td><span dir="ltr" class="${d>0?"pos":d<0?"neg":""}">${d>0?"+":""}${d}</span> <span class="tot" dir="ltr">(${tot})</span>
@@ -807,7 +949,7 @@ function showHistory(){
   });
   for (let i = v.rows.length; i < state.rounds.length; i++){
     const r = state.rounds[i];
-    const c = t => `<td><span class="tag">طلب ${r["bid"+t]||"—"} · أخد ${r["tricks"+t]}</span></td>`;
+    const c = t => GAME === "t61" ? `<td><span class="tag">${t === r.bidder ? "طالب " + r.bid + " · أخد " + r.tricks : "خصم"}</span></td>` : `<td><span class="tag">طلب ${r["bid"+t]||"—"} · أخد ${r["tricks"+t]}</span></td>`;
     h += `<tr class="ignored"><td class="n">${i+1}<br><button class="hedit" data-i="${i}">✏️</button></td>${c(1)}${c(2)}</tr>`;
   }
   if (v.rows.length < state.rounds.length) h += `<tr><td colspan="3" class="tag">الجولات الباهتة ما انحسبت لأن اللعبة خلصت قبلها</td></tr>`;
@@ -815,7 +957,11 @@ function showHistory(){
   $("histContent").querySelectorAll(".hedit").forEach(b => b.onclick = () => editRound(+b.dataset.i));
   openModal("histModal");
 }
+let pickGame = GAME;
+function setPickGame(g){ pickGame = g; document.querySelectorAll("#gpick button").forEach(b => b.classList.toggle("on", b.dataset.g === g)); }
 function startGame(){
+  if (pickGame !== GAME){ GAME = pickGame; state = freshState(); editIdx = null; blankInputs(); }
+  state.rounds = state.started ? state.rounds : [];
   state.name1 = ($("startName1").value||"").trim() || "الفريق 1";
   state.name2 = ($("startName2").value||"").trim() || "الفريق 2";
   if (state.name1 === state.name2) state.name2 += " 2";
@@ -829,14 +975,33 @@ function newGame(){
     $("startName1").value = state.name1 === "الفريق 1" ? "" : state.name1;
     $("startName2").value = state.name2 === "الفريق 2" ? "" : state.name2;
     playersBlock($("startPlayers"), "اللاعبين بالترتيب حول الطاولة (اختياري)", "مين بيوزّع أول؟", 0);
+    setPickGame(GAME);
     openModal("startModal");
   };
   if (state.rounds.length && !view.result) askConfirm("تبدأ لعبة جديدة؟ النتيجة الحالية رح تنمسح.", reset);
   else reset();
 }
 
+function switchGame(){
+  const g = GAME === "t61" ? "bastoni" : "t61";
+  closeModal("menuModal"); hideWin();
+  GAME = g; editIdx = null; load(); blankInputs();
+  try{ localStorage.setItem("cards_game", GAME); }catch(e){}
+  render();
+  toast("🔀 " + GAMES[g].name);
+  if (!state.started){
+    $("startName1").value = state.name1 === "الفريق 1" ? "" : state.name1;
+    $("startName2").value = state.name2 === "الفريق 2" ? "" : state.name2;
+    playersBlock($("startPlayers"), "اللاعبين بالترتيب حول الطاولة (اختياري)", "مين بيوزّع أول؟", 0);
+    setPickGame(GAME); openModal("startModal");
+  }
+}
+
 /* ===== الأحداث ===== */
 buildEntry();
+buildEntryT();
+document.querySelectorAll("#gpick button").forEach(b => b.onclick = () => setPickGame(b.dataset.g));
+$("mSwitch").onclick = switchGame;
 $("calcBtn").onclick = calculateRound;
 $("undoBtn").onclick = undoRound;
 $("histBtn").onclick = showHistory;
@@ -882,6 +1047,7 @@ document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e =
 }));
 
 load();
+setPickGame(GAME);
 playersBlock($("startPlayers"), "اللاعبين بالترتيب حول الطاولة (اختياري)", "مين بيوزّع أول؟", state.firstDealer || 0);
 loadWinSound();
 blankInputs();
