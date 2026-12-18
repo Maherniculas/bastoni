@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="بستوني">
-<title>بستوني ♠</title>
+<meta name="apple-mobile-web-app-title" content="لوروب">
+<title>لوروب</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -345,7 +345,7 @@ tr.ignored td{opacity:.4}
     <button type="button" data-g="t41"><span class="ic">♦</span>طرنيب 41</button>
     <button type="button" data-g="trix"><span class="ic">♣</span>تريكس</button>
   </div>
-  <div class="mpick" id="mpick"><button type="button" data-m="ind">فردي · ممالك</button><button type="button" data-m="low">فردي · الأقل بيسمّي</button><button type="button" data-m="team">شراكة</button></div>
+  <div class="mpick" id="mpick"><button type="button" data-m="ind">فردي · ممالك</button><button type="button" data-m="low">درزية</button><button type="button" data-m="team">شراكة</button></div>
   <div style="display:none"><input id="startName1"><input id="startName2"></div>
   <div id="startPlayers"></div>
   <button class="btn gold" id="startBtn">يلا نبدأ</button>
@@ -414,7 +414,7 @@ tr.ignored td{opacity:.4}
     <b>الديناري:</b> −10 لكل ورقة ديناري.<br>
     <b>اللطوش:</b> −15 لكل أكلة.<br>
     <b>تريكس:</b> الأول +200، التاني +150، التالت +100، الرابع +50.<br><br>
-    <b>فردي · الأقل بيسمّي:</b> ما في ممالك. بكل جولة اللي نتيجته الأقل بيسمّي اللعبة، وفيه يبيع التسمية للاعب تاني (إلا المتصدّر؛ وإذا تعادل كذا واحد بالأول، الممنوع هو اللي كان أول قبلهم) بسعر بيتفقوا عليه: البايع بياخد السعر والمشتري بينخصم منه وبيسمّي. كل لعبة إلها 4 مرات، يعني 20 لعبة بالمجموع.<br><br>
+    <b>درزية:</b> ما في ممالك. بكل جولة اللي نتيجته الأقل بيسمّي اللعبة، وفيه يبيع التسمية للاعب تاني (إلا المتصدّر؛ وإذا تعادل كذا واحد بالأول، الممنوع هو اللي كان أول قبلهم) بسعر بيتفقوا عليه: البايع بياخد السعر والمشتري بينخصم منه وبيسمّي. كل لعبة إلها 4 مرات، يعني 20 لعبة بالمجموع.<br><br>
     إذا حدا أكل الشايب أو البنت المدبّلة تبعه بإيده، بينخصم منه الضعف وما حدا بياخد شي.
   </div>
   <div class="help" id="helpF">
@@ -1030,8 +1030,9 @@ function renderInputs(){
 function applyGameUI(){
   for (const g of ["bastoni","t61","t41","trix"]) document.body.classList.toggle("g-" + g, GAME === g);
   document.body.classList.toggle("ind", GAME === "trix" && state.mode !== "team");
-  $("brandName").textContent = GAMES[GAME].name; $("brandSuit").textContent = GAMES[GAME].suit;
-  document.title = GAMES[GAME].name + " " + GAMES[GAME].suit;
+  const gname = GAME === "trix" && state.mode === "low" ? "درزية" : GAMES[GAME].name;
+  $("brandName").textContent = gname; $("brandSuit").textContent = GAMES[GAME].suit;
+  document.title = "لوروب · " + gname;
   $("mSwitch").textContent = "🔀 تبديل اللعبة";
 }
 function render(){
