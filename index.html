@@ -364,7 +364,8 @@ tr.ignored td{opacity:.4}
     <b>الطلب:</b> كل لاعب بيطلب لحاله (من 2 لـ 13)، ولازم لاعب واحد على الأقل يطلب 5 أو أكثر.<br>
     <b>النجاح:</b> إذا أخد لفات قد طلبه أو أكثر بياخد قيمة الطلب بس.<br>
     <b>الفشل:</b> بينخصم منه قيمة الطلب.<br>
-    <b>المضاعفة:</b> الطلب من 5 وفوق بيتضاعف (طلب 5 = ±10، طلب 6 = ±12…).<br><br>
+    <b>المضاعفة:</b> من 5 لـ 8 ضعف (طلب 5 = ±10)، طلب 9 = ±27، من 10 لـ 12 ضرب 4 (10 = ±40، 11 = ±44، 12 = ±48).<br>
+    <b>الكبوت (13):</b> إذا لاعب طلب كبوت وجابه، بيفوز فريقه فورًا. وإذا خسره بينخصم منه 52.<br><br>
     مجموع لفات الأربعة لازم يكون 13، ولما تدخل لفات تلاتة، الرابع بيتعبّى لحاله.
   </div>
   <div class="help" id="helpB">
@@ -463,7 +464,7 @@ function evaluateT(rounds){
 }
 
 /* ===== طرنيب 41 ===== */
-const pts41 = bid => bid >= 5 ? bid * 2 : bid;
+const pts41 = bid => bid >= 10 ? bid * 4 : bid === 9 ? 27 : bid >= 5 ? bid * 2 : bid;
 function scoreF(r){ return r.bids.map((b, i) => r.tricks[i] >= b ? pts41(b) : -pts41(b)); }
 function evaluateF(rounds){
   const p = [0,0,0,0]; let result = null; const rows = [];
@@ -472,6 +473,8 @@ function evaluateF(rounds){
     for (let i = 0; i < 4; i++) p[i] += d[i];
     const t1 = p[0] + p[2], t2 = p[1] + p[3];
     rows.push({ r, d, p:p.slice(), d1:d[0]+d[2], d2:d[1]+d[3], pen1:0, pen2:0, t1, t2, overtime:false });
+    const kab = [0,1,2,3].find(i => r.bids[i] === 13 && r.tricks[i] >= 13);
+    if (kab !== undefined){ result = { team: kab % 2 === 0 ? 1 : 2, how:"kaboot", player: kab }; break; }
     const w1 = (p[0] >= 41 && p[2] > 0) || (p[2] >= 41 && p[0] > 0);
     const w2 = (p[1] >= 41 && p[3] > 0) || (p[3] >= 41 && p[1] > 0);
     if (w1 || w2){ result = { team: w1 && w2 ? (t1 >= t2 ? 1 : 2) : (w1 ? 1 : 2), how:"score" }; break; }
@@ -787,7 +790,7 @@ function render(){
   for (const t of [1,2]) $("team"+t).classList.toggle("champ", !!view.result && view.result.team === t);
   $("roundPill").textContent = editIdx !== null ? "تعديل" : view.result ? "انتهت" : "الجولة " + (state.rounds.length+1) + (view.overtime ? " · إضافية" : "");
   const bn = $("banner");
-  if (view.result) bn.textContent = "🏆 " + nameOf(view.result.team) + " فاز" + (view.result.how==="bags" ? " بالباغز" : view.result.how==="overtime" ? " بالجولة الإضافية" : view.result.how==="bidder" ? " (تعادل، الطالب بيفوز)" : "");
+  if (view.result) bn.textContent = "🏆 " + nameOf(view.result.team) + " فاز" + (view.result.how==="bags" ? " بالباغز" : view.result.how==="overtime" ? " بالجولة الإضافية" : view.result.how==="bidder" ? " (تعادل، الطالب بيفوز)" : view.result.how==="kaboot" ? " بالكبوت 🔥" : "");
   else if (view.overtime) bn.textContent = "تعادل تام: جولة إضافية";
   else bn.textContent = "";
   renderDealer();
@@ -940,7 +943,7 @@ function showWin(){
   $("win").style.setProperty("--wc", color);
   $("winName").textContent = "🎉 " + nameOf(w) + " فاز! 🎉";
   $("winSub").textContent = state.name1 + " " + view.t1 + "  ·  " + state.name2 + " " + view.t2;
-  $("winSub2").textContent = "بفارق " + (won - lose) + " نقطة بعد " + view.rows.length + " جولة" + (view.result.how === "bags" ? " · فاز بالباغز" : view.result.how === "overtime" ? " · بالجولة الإضافية" : "");
+  $("winSub2").textContent = "بفارق " + (won - lose) + " نقطة بعد " + view.rows.length + " جولة" + (view.result.how === "bags" ? " · فاز بالباغز" : view.result.how === "overtime" ? " · بالجولة الإضافية" : view.result.how === "kaboot" ? " · كبوت من " + pname(view.result.player) + " 🔥" : "");
   $("win").classList.add("show");
   fireworks(color);
   playWinSound();
