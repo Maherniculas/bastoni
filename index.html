@@ -9,6 +9,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="بستوني">
 <title>بستوني ♠</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -149,7 +152,26 @@ table.hist .n{color:var(--muted);font-weight:800}
 .tag{display:block;font-size:11px;color:var(--muted);font-weight:600}
 th.c1{color:var(--t1)} th.c2{color:var(--t2)}
 
+/* وضع التعديل */
+.editbar{display:none;align-items:center;gap:8px;margin-bottom:8px;padding:8px 10px;border-radius:14px;
+  background:rgba(245,196,81,.12);border:1px solid rgba(245,196,81,.45);font-weight:800;font-size:14px;color:var(--gold)}
+.editbar.show{display:flex}
+.editbar span{flex:1}
+.editbar button{height:34px;padding:0 12px;border-radius:10px;background:#18302a;border:1px solid var(--line);font-size:13px;font-weight:800;color:var(--text)}
+.editbar button.del{color:#ff9aa0;border-color:rgba(242,84,91,.4)}
+.hedit{display:inline-grid;place-items:center;width:32px;height:30px;margin-top:4px;border-radius:9px;background:#18302a;border:1px solid var(--line);font-size:14px}
+tr.ignored td{opacity:.4}
+
 /* الفوز */
+#fw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#win > *:not(canvas){position:relative;z-index:1}
+#win .wname{background:linear-gradient(90deg,var(--wc),#fff6d5,var(--gold),var(--wc));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent !important;animation:shine 3s linear infinite}
+@keyframes shine{to{background-position:300% 0}}
+#win .trophy{animation:pop .6s cubic-bezier(.2,1.6,.4,1),bounce 1.4s ease-in-out .6s infinite !important}
+@keyframes bounce{50%{transform:translateY(-14px) rotate(-4deg)}}
+#win .wsub2{font-size:15px;color:var(--gold);font-weight:800;margin:-14px 0 20px}
+.team.champ{animation:champ 1.2s ease-in-out infinite;border-color:var(--c)}
+@keyframes champ{50%{box-shadow:0 0 0 3px var(--c),0 0 30px var(--c)}}
 #win{position:fixed;inset:0;z-index:2000;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;
   background:radial-gradient(600px 400px at 50% 40%,rgba(245,196,81,.22),transparent 70%),rgba(3,8,7,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #win.show{display:flex;animation:fade .3s}
@@ -182,9 +204,10 @@ th.c1{color:var(--t1)} th.c2{color:var(--t2)}
     <div class="banner" id="banner"></div>
   </div>
 
+  <div class="editbar" id="editBar"><span id="editTxt"></span><button class="del" id="editDel">حذف الجولة</button><button id="editCancel">إلغاء</button></div>
   <div class="entry" id="entry"></div>
   <div class="sum" id="sum">مجموع اللفات 0 / 13</div>
-  <div class="tip">اضغط على الرقم لتختار مباشرة، أو استعمل − و +</div>
+  <div class="tip">اضغط على الرقم لتختار مباشرة، أو استعمل − و + · إنجاز الفريق التاني بيتحسب لحاله</div>
 </div>
 
 <div class="dock"><div class="dock-in">
@@ -220,7 +243,18 @@ th.c1{color:var(--t1)} th.c2{color:var(--t2)}
   <div class="grab"></div>
   <button class="btn" id="mClear">🧹 تفريغ الإدخالات</button>
   <button class="btn" id="mHelp">❓ شرح الحساب</button>
+  <button class="btn" id="mSound">🎵 نغمة الفوز</button>
   <button class="btn red" id="mNew">🔄 لعبة جديدة</button>
+</div></div>
+
+<!-- نغمة الفوز -->
+<div class="modal" id="soundModal"><div class="sheet"><div class="grab"></div>
+  <h3>🎵 نغمة الفوز</h3>
+  <div class="help" style="text-align:center" id="soundStatus"></div>
+  <input type="file" id="soundFile" accept="audio/*" style="display:none">
+  <button class="btn gold" id="soundPick">اختار ملف صوت من جهازك</button>
+  <div class="row2"><button class="btn" id="soundTest">▶ تجربة</button><button class="btn red" id="soundReset">النغمة الافتراضية</button></div>
+  <button class="btn" data-close="soundModal">تم</button>
 </div></div>
 
 <!-- السجل -->
@@ -243,11 +277,14 @@ th.c1{color:var(--t1)} th.c2{color:var(--t2)}
 </div></div>
 
 <div id="win">
+  <canvas id="fw"></canvas>
   <div class="trophy">🏆</div>
   <div class="wname" id="winName"></div>
   <div class="wsub" id="winSub"></div>
+  <div class="wsub2" id="winSub2"></div>
   <button class="btn gold" id="winNew">لعبة جديدة</button>
   <button class="btn" id="winClose">عرض النتيجة</button>
+  <button class="btn" id="winHist">📜 سجل اللعبة</button>
 </div>
 <div class="confetti" id="confetti"></div>
 
@@ -258,7 +295,7 @@ const $ = id => document.getElementById(id);
 const KEY = "bastoni_game_v2";
 
 let state = { name1:"الفريق 1", name2:"الفريق 2", rounds:[], started:false };
-let inputs, autoFilled, view;
+let inputs, autoFilled, view, editIdx = null;
 
 function blankInputs(){
   const b = () => ({ bid:"", tricks:"", nil:"none", nilS:"", ex:"none", exS:"" });
@@ -375,9 +412,8 @@ function setVal(t, f, v){
   I[f] = v;
   if (f === "tricks"){
     autoFilled[t] = false;
-    if (v !== "" && (inputs[o].tricks === "" || autoFilled[o])){
-      inputs[o].tricks = String(13 - Number(v)); autoFilled[o] = true;
-    }
+    // الفريق التاني دايمًا = 13 − إنجاز هالفريق
+    if (v !== ""){ inputs[o].tricks = String(13 - Number(v)); autoFilled[o] = true; }
   }
 }
 
@@ -451,7 +487,11 @@ function render(){
     bg.innerHTML = pips;
     bg.className = "bags " + (bags>=8 ? "danger" : bags>=6 ? "warn" : "");
   }
-  $("roundPill").textContent = view.result ? "انتهت" : "الجولة " + (state.rounds.length+1) + (view.overtime ? " · إضافية" : "");
+  $("editBar").classList.toggle("show", editIdx !== null);
+  if (editIdx !== null) $("editTxt").textContent = "✏️ عم تعدّل الجولة " + (editIdx+1);
+  $("calcBtn").textContent = editIdx !== null ? "حفظ تعديل الجولة " + (editIdx+1) : "احسب الجولة";
+  for (const t of [1,2]) $("team"+t).classList.toggle("champ", !!view.result && view.result.team === t);
+  $("roundPill").textContent = editIdx !== null ? "تعديل" : view.result ? "انتهت" : "الجولة " + (state.rounds.length+1) + (view.overtime ? " · إضافية" : "");
   const bn = $("banner");
   if (view.result) bn.textContent = "🏆 " + nameOf(view.result.team) + " فاز" + (view.result.how==="bags" ? " بالباغز" : view.result.how==="overtime" ? " بالجولة الإضافية" : "");
   else if (view.overtime) bn.textContent = "تعادل تام: جولة إضافية";
@@ -486,11 +526,98 @@ function chime(win){
     });
   }catch(e){}
 }
+/* ===== صوت الفوز ===== */
+function idb(){ return new Promise((res, rej) => { const r = indexedDB.open("bastoni", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function idbSet(k, v){ const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction("kv","readwrite"); v === null ? tx.objectStore("kv").delete(k) : tx.objectStore("kv").put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
+async function idbGet(k){ const db = await idb(); return new Promise((res, rej) => { const q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+let winAudio = null, winSoundName = "";
+async function loadWinSound(){
+  try{
+    const rec = await idbGet("winSound");
+    if (winAudio){ winAudio.pause(); URL.revokeObjectURL(winAudio.src); winAudio = null; }
+    if (rec && rec.blob){ winAudio = new Audio(URL.createObjectURL(rec.blob)); winAudio.preload = "auto"; winSoundName = rec.name || "ملف صوت"; }
+    else winSoundName = "";
+  }catch(e){ winSoundName = ""; }
+  $("soundStatus").textContent = winSoundName ? "النغمة الحالية: " + winSoundName : "النغمة الحالية: لحن الفوز الافتراضي. فيك تختار أي أغنية أو ملف صوت من تلفونك.";
+}
+let fanfareNodes = [];
+function fanfare(){
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    // لحن احتفالي (C ماجور)
+    const N = {C5:523,D5:587,E5:659,F5:698,G5:784,A5:880,B5:988,C6:1047,D6:1175,E6:1319,G4:392};
+    const seq = [["G4",.12],["C5",.12],["E5",.12],["G5",.3],["E5",.12],["G5",.5],[null,.1],
+                 ["A5",.15],["G5",.15],["A5",.15],["B5",.15],["C6",.6],[null,.1],
+                 ["E6",.15],["D6",.15],["C6",.15],["G5",.15],["A5",.15],["B5",.15],["C6",.9]];
+    let t = actx.currentTime + .05;
+    stopFanfare();
+    for (const [n, d] of seq){
+      if (n){
+        for (const [type, vol, mult] of [["triangle",.22,1],["square",.05,2]]){
+          const o = actx.createOscillator(), g = actx.createGain();
+          o.type = type; o.frequency.value = N[n] * mult;
+          g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+.02); g.gain.exponentialRampToValueAtTime(.0001, t+d*.95);
+          o.connect(g).connect(actx.destination); o.start(t); o.stop(t+d); fanfareNodes.push(o);
+        }
+      }
+      t += d;
+    }
+  }catch(e){}
+}
+function stopFanfare(){ fanfareNodes.forEach(o => { try{ o.stop(); }catch(e){} }); fanfareNodes = []; }
+function playWinSound(){
+  if (winAudio){ try{ winAudio.currentTime = 0; const p = winAudio.play(); if (p && p.catch) p.catch(fanfare); return; }catch(e){} }
+  fanfare();
+}
+function stopWinSound(){ if (winAudio){ try{ winAudio.pause(); }catch(e){} } stopFanfare(); }
+
+/* ===== ألعاب نارية ===== */
+let fwRun = false, fwParts = [], fwLast = 0;
+function fireworks(color){
+  const cv = $("fw"), ctx = cv.getContext("2d");
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const size = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; };
+  size();
+  const colors = [color, "#f5c451", "#ffffff", color, "#ffe08a"];
+  fwRun = true; fwParts = []; fwLast = 0;
+  const burst = () => {
+    const x = (0.15 + Math.random() * 0.7) * cv.width, y = (0.12 + Math.random() * 0.4) * cv.height;
+    const c = colors[Math.floor(Math.random() * colors.length)], n = 70;
+    for (let i = 0; i < n; i++){
+      const a = (Math.PI * 2 * i) / n, sp = (2 + Math.random() * 3.5) * dpr;
+      fwParts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, c, r: (1.6 + Math.random() * 1.6) * dpr });
+    }
+  };
+  const step = ts => {
+    if (!fwRun){ ctx.clearRect(0, 0, cv.width, cv.height); return; }
+    if (ts - fwLast > 520){ burst(); if (Math.random() < .5) burst(); fwLast = ts; }
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.globalCompositeOperation = "lighter";
+    for (const p of fwParts){
+      p.x += p.vx; p.y += p.vy; p.vy += .045 * dpr; p.vx *= .985; p.vy *= .985; p.life -= .012;
+      ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    fwParts = fwParts.filter(p => p.life > 0);
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
 function showWin(){
   if (!view.result) return;
-  $("winName").textContent = nameOf(view.result.team) + " فاز!";
+  const w = view.result.team, color = w === 1 ? "#2fd3e6" : "#ff7a90";
+  const lose = w === 1 ? view.t2 : view.t1, won = w === 1 ? view.t1 : view.t2;
+  $("win").style.setProperty("--wc", color);
+  $("winName").textContent = "🎉 " + nameOf(w) + " فاز! 🎉";
   $("winSub").textContent = state.name1 + " " + view.t1 + "  ·  " + state.name2 + " " + view.t2;
+  $("winSub2").textContent = "بفارق " + (won - lose) + " نقطة بعد " + view.rows.length + " جولة" + (view.result.how === "bags" ? " · فاز بالباغز" : view.result.how === "overtime" ? " · بالجولة الإضافية" : "");
   $("win").classList.add("show");
+  fireworks(color);
+  playWinSound();
   const c = $("confetti");
   if (!c.dataset.ready){
     const colors = ["#f5c451","#2fd3e6","#ff7a90","#34d27b","#ffffff","#e9a923"];
@@ -499,10 +626,9 @@ function showWin(){
     c.innerHTML = h; c.dataset.ready = "1";
   }
   c.style.display = "block";
-  chime(true);
-  if (navigator.vibrate) navigator.vibrate([80,60,140]);
+  if (navigator.vibrate) navigator.vibrate([100,60,100,60,300]);
 }
-function hideWin(){ $("win").classList.remove("show"); $("confetti").style.display = "none"; }
+function hideWin(){ $("win").classList.remove("show"); $("confetti").style.display = "none"; fwRun = false; stopWinSound(); }
 
 /* ===== الجولة ===== */
 function buildRecord(){
@@ -529,6 +655,17 @@ function validate(){
   return null;
 }
 function calculateRound(){
+  if (editIdx !== null){
+    const err = validate();
+    if (err){ toast(err, true); return; }
+    const had = view.result ? view.result.team : null;
+    state.rounds[editIdx] = buildRecord();
+    const n = editIdx + 1;
+    editIdx = null; save(); blankInputs(); render();
+    toast("انحفظ تعديل الجولة " + n + "، وانحسبت كل الجولات من جديد ✓");
+    if (view.result && view.result.team !== had) showWin();
+    return;
+  }
   if (view.result){ toast("اللعبة خلصت. اضغط رجوع للتعديل أو ابدأ لعبة جديدة", true); return; }
   const err = validate();
   if (err){ toast(err, true); return; }
@@ -544,9 +681,7 @@ function calculateRound(){
     else toast("تم تسجيل الجولة ✓");
   }
 }
-function undoRound(){
-  if (!state.rounds.length){ toast("ما في جولة لترجع لها"); return; }
-  const r = state.rounds.pop(); save(); hideWin();
+function loadRecord(r){
   blankInputs();
   for (const t of [1,2]){
     const I = inputs[t];
@@ -554,8 +689,30 @@ function undoRound(){
     I.bid = r["bid"+t] > 0 ? String(r["bid"+t]) : "";
     I.tricks = String(r["tricks"+t]);
   }
+}
+function undoRound(){
+  if (editIdx !== null){ cancelEdit(); return; }
+  if (!state.rounds.length){ toast("ما في جولة لترجع لها"); return; }
+  const r = state.rounds.pop(); save(); hideWin();
+  loadRecord(r);
   render();
   toast("رجعنا جولة، القيم رجعت للتعديل");
+}
+function editRound(i){
+  closeModal("histModal"); hideWin();
+  editIdx = i; loadRecord(state.rounds[i]);
+  render(); window.scrollTo({ top:0, behavior:"smooth" });
+  toast("عدّل الجولة " + (i+1) + " واضغط حفظ");
+}
+function cancelEdit(){ editIdx = null; blankInputs(); render(); }
+function deleteRound(){
+  const i = editIdx;
+  askConfirm("تحذف الجولة " + (i+1) + "؟ باقي الجولات رح تنحسب من جديد.", () => {
+    const had = !!view.result;
+    state.rounds.splice(i, 1); editIdx = null; save(); blankInputs(); render();
+    toast("انحذفت الجولة وانحسب كل شي من جديد");
+    if (view.result && !had) showWin();
+  });
 }
 function zeroTag(type, st){
   if (type === "none") return "";
@@ -569,12 +726,19 @@ function showHistory(){
     const cell = t => {
       const r = row.r, d = t===1?row.d1:row.d2, tot = t===1?row.t1:row.t2, pen = t===1?row.pen1:row.pen2;
       const tags = [zeroTag(r["nil"+t], r["nil"+t+"Status"]), zeroTag(r["extraZero"+t], r["extraZero"+t+"Status"])].filter(Boolean).join(" · ");
-      return `<td><span dir="ltr" class="${d>0?"pos":d<0?"neg":""}">${d>0?"+":""}${d}</span> <span class="tot">(${tot})</span>
+      return `<td><span dir="ltr" class="${d>0?"pos":d<0?"neg":""}">${d>0?"+":""}${d}</span> <span class="tot" dir="ltr">(${tot})</span>
         <span class="tag">طلب ${r["bid"+t]||"—"} · أخد ${r["tricks"+t]}</span>${tags?`<span class="tag">${tags}</span>`:""}${pen?`<span class="tag neg">باغز −${pen}</span>`:""}</td>`;
     };
-    h += `<tr><td class="n">${i+1}${row.overtime?'<span class="tag">إضافية</span>':""}</td>${cell(1)}${cell(2)}</tr>`;
+    h += `<tr><td class="n">${i+1}${row.overtime?'<span class="tag">إضافية</span>':""}<br><button class="hedit" data-i="${i}" aria-label="تعديل">✏️</button></td>${cell(1)}${cell(2)}</tr>`;
   });
+  for (let i = v.rows.length; i < state.rounds.length; i++){
+    const r = state.rounds[i];
+    const c = t => `<td><span class="tag">طلب ${r["bid"+t]||"—"} · أخد ${r["tricks"+t]}</span></td>`;
+    h += `<tr class="ignored"><td class="n">${i+1}<br><button class="hedit" data-i="${i}">✏️</button></td>${c(1)}${c(2)}</tr>`;
+  }
+  if (v.rows.length < state.rounds.length) h += `<tr><td colspan="3" class="tag">الجولات الباهتة ما انحسبت لأن اللعبة خلصت قبلها</td></tr>`;
   $("histContent").innerHTML = h + "</table>";
+  $("histContent").querySelectorAll(".hedit").forEach(b => b.onclick = () => editRound(+b.dataset.i));
   openModal("histModal");
 }
 function startGame(){
@@ -585,7 +749,7 @@ function startGame(){
 }
 function newGame(){
   const reset = () => {
-    state.rounds = []; state.started = false; save(); hideWin(); blankInputs(); render();
+    state.rounds = []; state.started = false; editIdx = null; save(); hideWin(); blankInputs(); render();
     $("startName1").value = state.name1 === "الفريق 1" ? "" : state.name1;
     $("startName2").value = state.name2 === "الفريق 2" ? "" : state.name2;
     openModal("startModal");
@@ -603,20 +767,38 @@ $("menuBtn").onclick = () => openModal("menuModal");
 $("mClear").onclick = () => { blankInputs(); renderInputs(); closeModal("menuModal"); };
 $("mHelp").onclick = () => { closeModal("menuModal"); openModal("helpModal"); };
 $("mNew").onclick = () => { closeModal("menuModal"); newGame(); };
+$("mSound").onclick = () => { closeModal("menuModal"); openModal("soundModal"); };
+$("soundPick").onclick = () => $("soundFile").click();
+$("soundFile").onchange = async e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  if (f.size > 25 * 1024 * 1024){ toast("الملف كبير كتير (أكثر من 25MB)", true); return; }
+  try{ await idbSet("winSound", { blob: f, name: f.name }); await loadWinSound(); toast("انحفظت نغمة الفوز ✓"); }
+  catch(err){ toast("ما قدرت احفظ الملف", true); }
+  e.target.value = "";
+};
+$("soundTest").onclick = () => { stopWinSound(); playWinSound(); setTimeout(stopWinSound, 8000); };
+$("soundReset").onclick = async () => { try{ await idbSet("winSound", null); }catch(e){} await loadWinSound(); toast("رجعت النغمة الافتراضية"); };
+document.querySelector('[data-close="soundModal"]').addEventListener("click", stopWinSound);
 $("startBtn").onclick = startGame;
 $("startName1").onkeydown = e => { if (e.key === "Enter") $("startName2").focus(); };
 $("startName2").onkeydown = e => { if (e.key === "Enter") startGame(); };
 $("winNew").onclick = newGame;
 $("winClose").onclick = hideWin;
+$("winHist").onclick = () => { hideWin(); showHistory(); };
+$("editCancel").onclick = cancelEdit;
+$("editDel").onclick = deleteRound;
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeModal(b.dataset.close));
 document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => {
   if (e.target === m && m.id !== "startModal") m.classList.remove("show");
 }));
 
 load();
+loadWinSound();
 blankInputs();
 render();
 if (!state.started) openModal("startModal");
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 window.__bastoni = { inputs: () => inputs, state: () => state, view: () => view };
 })();
 </script>
