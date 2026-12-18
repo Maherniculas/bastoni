@@ -422,7 +422,7 @@ tr.ignored td{opacity:.4}
     <b>الطلب:</b> كل لاعب بيطلب لحاله (من 2 لـ 13)، ولازم لاعب واحد على الأقل يطلب 5 أو أكثر.<br>
     <b>النجاح:</b> إذا أخد لفات قد طلبه أو أكثر بياخد قيمة الطلب بس.<br>
     <b>الفشل:</b> بينخصم منه قيمة الطلب.<br>
-    <b>المضاعفة:</b> من 5 لـ 8 ضعف (طلب 5 = ±10)، طلب 9 = ±27، من 10 لـ 12 ضرب 4 (10 = ±40، 11 = ±44، 12 = ±48).<br>
+    <b>المضاعفة:</b> من 5 لـ 8 ضعف (طلب 5 = ±10)، بس إذا اللاعب نتيجته فوق الـ30، الـ5 والـ6 بينحسبوا بدون مضاعفة (±5 و±6)، طلب 9 = ±27، من 10 لـ 12 ضرب 4 (10 = ±40، 11 = ±44، 12 = ±48).<br>
     <b>الكبوت (13):</b> إذا لاعب طلب كبوت وجابه بيفوز فريقه فورًا، وإذا خسره بيخسر فريقه فورًا.<br>
     <b>الشريك صفر:</b> بينحسب موجب بس إذا نزل للصفر من الموجب. إذا طلع للصفر من السالب، بتكمل اللعبة لحتى يصير موجب.<br>
     <b>إذا الفريقين وصلوا مع بعض:</b> بتصير اللعبة لـ 51، أو بيفوز الفريق اللي بيضل فوق 41 إذا التاني نزل تحته.<br><br>
@@ -525,15 +525,16 @@ function evaluateT(rounds){
 }
 
 /* ===== طرنيب 41 ===== */
-const pts41 = bid => bid >= 10 ? bid * 4 : bid === 9 ? 27 : bid >= 5 ? bid * 2 : bid;
-function scoreF(r){ return r.bids.map((b, i) => r.tricks[i] >= b ? pts41(b) : -pts41(b)); }
+// above30: إذا اللاعب فوق الـ30، الـ5 والـ6 بينحسبوا بدون مضاعفة
+const pts41 = (bid, above30) => bid >= 10 ? bid * 4 : bid === 9 ? 27 : (above30 && bid <= 6) ? bid : bid >= 5 ? bid * 2 : bid;
+function scoreF(r, before){ return r.bids.map((b, i) => { const v = pts41(b, before && before[i] > 30); return r.tricks[i] >= b ? v : -v; }); }
 function evaluateF(rounds){
   const p = [0,0,0,0], lastNZ = [0,0,0,0]; let result = null, target = 41; const rows = [];
   // الشريك "موجب": فوق الصفر، أو صفر بس إذا نزل عليه من الموجب
   const okPartner = i => p[i] > 0 || (p[i] === 0 && lastNZ[i] > 0);
   const qual = (team, T) => { const [a, b] = team === 1 ? [0,2] : [1,3]; return (p[a] >= T && okPartner(b)) || (p[b] >= T && okPartner(a)); };
   for (const r of rounds){
-    const d = scoreF(r);
+    const d = scoreF(r, p.slice());
     for (let i = 0; i < 4; i++){ p[i] += d[i]; if (p[i] !== 0) lastNZ[i] = p[i]; }
     const t1 = p[0] + p[2], t2 = p[1] + p[3];
     rows.push({ r, d, p:p.slice(), d1:d[0]+d[2], d2:d[1]+d[3], pen1:0, pen2:0, t1, t2, overtime:false, target });
