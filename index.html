@@ -216,8 +216,21 @@ body:not(.g-trix) #entryX, body:not(.g-trix) #helpX{display:none}
 .colX{border-radius:18px;padding:10px 8px;background:var(--glass);border:1px solid var(--line);border-top:3px solid var(--gold)}
 .kbar{text-align:center;font-weight:900;font-size:15px;color:var(--gold);margin-bottom:8px}
 .cpick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
-.cpick button{height:54px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);font-size:11px;font-weight:800;line-height:1.2;padding:2px}
-.cpick button b{display:block;font-size:18px}
+.cpick button{position:relative;height:84px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);font-size:14px;font-weight:900;line-height:1.2;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.cpick button .cn{white-space:nowrap}
+.mcw{position:relative;display:inline-block}
+.cpick button .cnt{position:absolute;top:-7px;right:-11px;z-index:2;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#18302a;border:1px solid rgba(245,196,81,.6);
+  color:var(--gold);font-style:normal;font-size:11px;font-weight:900;line-height:17px;text-align:center;direction:ltr;font-family:"Cairo",sans-serif}
+.cpick button.on .cnt{background:#2a1b00;border-color:#2a1b00}
+/* ورقة صغيرة */
+.mc{position:relative;display:inline-flex;align-items:center;justify-content:center;flex-direction:column;width:32px;height:42px;border-radius:6px;background:#fbfaf6;
+  box-shadow:0 2px 6px rgba(0,0,0,.4);font-family:Georgia,"Times New Roman",serif;font-weight:900;line-height:.9;direction:ltr;color:#151515}
+.mc.red{color:#d8202f}
+.mc b{font-size:17px}
+.mc i{font-style:normal;font-size:15px}
+.mc.big i{font-size:26px}
+.mc.stack{box-shadow:4px -3px 0 -1px #cfcab9,0 2px 6px rgba(0,0,0,.4)}
+.mc.stack::before{content:"";position:absolute;inset:0;border-radius:6px;background:#fbfaf6;transform:translate(6px,-5px) rotate(8deg);z-index:-1;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .cpick button.on{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#2a1b00;border-color:transparent}
 .cpick button.used{opacity:.25;text-decoration:line-through}
 .xlbl{font-size:12px;font-weight:800;color:var(--muted);text-align:center;margin:10px 0 5px}
@@ -434,13 +447,13 @@ tr.ignored td{opacity:.4}
   </div>
   <div class="help" id="helpX">
     <b>تريكس:</b> 4 ممالك، كل لاعب إله مملكة فيها 5 لعبات بيختار ترتيبها، يعني 20 لعبة. بالآخر بيفوز صاحب أعلى نتيجة (بالشراكة: مجموع الشريكين).<br>
-    <b>الشايب (شايب الكبة):</b> −75 للي أكله. مدبّل: −150 للي أكله و+75 للي دبّله.<br>
+    <b>الختيار (شايب الكبة):</b> −75 للي أكله. مدبّل: −150 للي أكله و+75 للي دبّله.<br>
     <b>البنات:</b> −25 لكل بنت. مدبّلة: −50 للي أكلها و+25 للي دبّلها.<br>
     <b>الديناري:</b> −10 لكل ورقة ديناري.<br>
     <b>اللطوش:</b> −15 لكل أكلة.<br>
     <b>تريكس:</b> الأول +200، التاني +150، التالت +100، الرابع +50.<br><br>
     <b>درزية:</b> ما في ممالك. بكل جولة اللي نتيجته الأقل بيسمّي اللعبة، وفيه يبيع التسمية للاعب تاني (إلا المتصدّر؛ وإذا تعادل كذا واحد بالأول، الممنوع هو اللي كان أول قبلهم) بسعر بيتفقوا عليه: البايع بياخد السعر والمشتري بينخصم منه وبيسمّي. كل لعبة إلها 4 مرات، يعني 20 لعبة بالمجموع.<br><br>
-    إذا حدا أكل الشايب أو البنت المدبّلة تبعه بإيده، بينخصم منه الضعف وما حدا بياخد شي.
+    إذا حدا أكل الختيار أو البنت المدبّلة تبعه بإيده، بينخصم منه الضعف وما حدا بياخد شي.
   </div>
   <div class="help" id="helpF">
     <b>طرنيب 41:</b> كل لاعب إله نتيجته لحاله. بيفوز الفريق لما لاعب منه يوصل 41 أو أكثر ويكون شريكه موجب.<br>
@@ -584,11 +597,11 @@ function evaluateF(rounds){
 
 /* ===== تريكس ===== */
 const CONTRACTS = [
-  { id:"king",   name:"الشايب",  icon:"♥K" },
-  { id:"queens", name:"البنات",  icon:"👸" },
-  { id:"dia",    name:"الديناري", icon:"♦" },
-  { id:"lt",     name:"اللطوش",  icon:"🃏" },
-  { id:"trix",   name:"تريكس",   icon:"🏆" }
+  { id:"king",   name:"الختيار", icon:'<span class="mc red"><b>K</b><i>♥</i></span>' },
+  { id:"queens", name:"البنات",  icon:'<span class="mc red"><b>Q</b><i>♥</i></span>' },
+  { id:"dia",    name:"الديناري", icon:'<span class="mc red big"><i>♦</i></span>' },
+  { id:"lt",     name:"اللطوش",  icon:'<span class="mc stack big"><i>♣</i></span>' },
+  { id:"trix",   name:"تريكس",   icon:'<span class="mc"><b>J</b><i>♠</i></span>' }
 ];
 const cName = id => (CONTRACTS.find(c => c.id === id) || {}).name || "";
 const TRIX_PTS = [200, 150, 100, 50];
@@ -908,7 +921,7 @@ function renderInputsX(){
   } else
   $("Xk").textContent = "👑 مملكة " + pname(owner) + " · لعبة " + (idx % 5 + 1) + " من 5";
   $("Xc").innerHTML = CONTRACTS.map(c => { const left = isLow() ? 4 - countUsed(c.id, editIdx !== null ? editIdx : -1) : null;
-    return `<button data-x="c" data-v="${c.id}" class="${I.c === c.id ? "on" : ""} ${used.includes(c.id) ? "used" : ""}"><b dir="ltr">${c.icon}</b>${c.name}${left !== null ? ` <span style="opacity:.7">(${left})</span>` : ""}</button>`; }).join("");
+    return `<button data-x="c" data-v="${c.id}" class="${I.c === c.id ? "on" : ""} ${used.includes(c.id) ? "used" : ""}"><span class="mcw">${c.icon}${left !== null ? `<em class="cnt">${left}</em>` : ""}</span><span class="cn">${c.name}</span></button>`; }).join("");
   $("Xsale").innerHTML = saleHtml;
   const pb = (a, sel, extra = "", cls = "") => `<div class="pbtns">${[0,1,2,3].map(i => `<button class="${cls} ${sel === i ? "on" : ""}" data-x="${a}" data-v="${i}" ${extra}>${esc(pname(i))}</button>`).join("")}</div>`;
   const stepRows = f => [0,1,2,3].map(i => { const v = I[f][i], auto = i === I.auto && v !== "";
@@ -918,7 +931,7 @@ function renderInputsX(){
       <button class="pm" data-x="cnt" data-f="${f}" data-i="${i}" data-s="-1">−</button></div></div>`; }).join("");
   let h = "";
   if (I.c === "king"){
-    h = `<div class="xlbl">مين أكل الشايب؟</div>${pb("kt", I.king.taker)}<div class="xlbl">مين دبّله؟ (إذا في دبل)</div>${pb("kd", I.king.dbl, "", "dbl")}`;
+    h = `<div class="xlbl">مين أكل الختيار؟</div>${pb("kt", I.king.taker)}<div class="xlbl">مين دبّله؟ (إذا في دبل)</div>${pb("kd", I.king.dbl, "", "dbl")}`;
   } else if (I.c === "queens"){
     h = `<div class="xlbl">مين أكل كل بنت؟ · زر الدبل بيتبدّل بين اللاعبين</div>` + ["♠","♥","♦","♣"].map((suit, q) => {
       const Q = I.queens[q];
@@ -953,7 +966,7 @@ function validX(){
   if (!I.c) return "اختار اللعبة";
   if (usedInKingdom(idx, editIdx !== null ? editIdx : -1).includes(I.c)) return isLow() ? "هاللعبة خلصت مراتها الأربعة" : "هاللعبة انلعبت بهالمملكة";
   if (isLow() && I.buyer >= 0 && !(Number(I.price) > 0)) return "اختار سعر التسمية";
-  if (I.c === "king" && I.king.taker < 0) return "اختار مين أكل الشايب";
+  if (I.c === "king" && I.king.taker < 0) return "اختار مين أكل الختيار";
   if (I.c === "queens" && I.queens.some(q => q.taker < 0)) return "اختار مين أكل كل بنت";
   if (I.c === "dia" || I.c === "lt"){ if (I[I.c].some(v => v === "")) return "عبّي كل اللاعبين"; const sum = I[I.c].reduce((a, v) => a + Number(v), 0); if (sum !== 13) return "المجموع لازم يكون 13 (هلأ " + sum + ")"; }
   if (I.c === "trix" && I.order.length < 4) return "اختار ترتيب الخلاص";
