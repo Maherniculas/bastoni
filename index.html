@@ -238,6 +238,12 @@ body:not(.g-trix) #entryX, body:not(.g-trix) #helpX{display:none}
 .pbtns button{height:38px;border-radius:11px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}
 .pbtns button.on{background:var(--gold);color:#2a1b00;border-color:transparent}
 .pbtns button.dbl.on{background:var(--warn)}
+.qfan{position:relative;display:inline-block;width:46px;height:44px}
+.qfan .mc{position:absolute;top:2px;left:9px;width:28px;height:38px;border-radius:5px;align-items:flex-start;justify-content:flex-start;padding:3px 0 0 4px;transform-origin:50% 100%}
+.qfan .mc b{font-size:12px}.qfan .mc i{font-size:11px}
+.qfan .mc:nth-child(1){transform:rotate(-22deg)}
+.qfan .mc:nth-child(2){transform:rotate(0deg)}
+.qfan .mc:nth-child(3){transform:rotate(22deg)}
 .mc.sm{width:28px;height:37px;border-radius:5px}
 .mc.sm b{font-size:14px}.mc.sm i{font-size:13px}
 .qrow{display:grid;grid-template-columns:30px minmax(0,1fr) 62px;gap:5px;align-items:center;margin-top:6px}
@@ -600,7 +606,7 @@ function evaluateF(rounds){
 /* ===== تريكس ===== */
 const CONTRACTS = [
   { id:"king",   name:"الختيار", icon:'<span class="mc red"><b>K</b><i>♥</i></span>' },
-  { id:"queens", name:"البنات",  icon:'<span class="mc red"><b>Q</b><i>♥</i></span>' },
+  { id:"queens", name:"البنات",  icon:'<span class="qfan"><span class="mc"><b>Q</b><i>♠</i></span><span class="mc red"><b>Q</b><i>♦</i></span><span class="mc red"><b>Q</b><i>♥</i></span></span>' },
   { id:"dia",    name:"الديناري", icon:'<span class="mc red big"><i>♦</i></span>' },
   { id:"lt",     name:"اللطوش",  icon:'<span class="mc stack big"><i>♣</i></span>' },
   { id:"trix",   name:"تريكس",   icon:'<span class="mc"><b>J</b><i>♠</i></span>' }
