@@ -215,8 +215,8 @@ body:not(.g-trix) #entryX, body:not(.g-trix) #helpX{display:none}
 /* تريكس */
 .colX{border-radius:18px;padding:10px 8px;background:var(--glass);border:1px solid var(--line);border-top:3px solid var(--gold)}
 .kbar{text-align:center;font-weight:900;font-size:15px;color:var(--gold);margin-bottom:8px}
-.cpick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
-.cpick button{position:relative;height:104px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);font-size:14px;font-weight:900;line-height:1.2;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.cpick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.cpick button{position:relative;height:122px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);font-size:14px;font-weight:900;line-height:1.2;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .cpick button .cn{white-space:nowrap}
 .mcw{position:relative;display:inline-block}
 .cpick button .cnt{position:absolute;top:-7px;right:-11px;z-index:2;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#18302a;border:1px solid rgba(245,196,81,.6);
@@ -249,7 +249,7 @@ body:not(.g-trix) #entryX, body:not(.g-trix) #helpX{display:none}
 .rfan svg{position:absolute;left:11px;top:6px;transform-origin:50% 100%}
 .rfan svg:nth-child(1){transform:rotate(-20deg)}
 .rfan svg:nth-child(3){transform:rotate(20deg)}
-.rstack{position:relative;display:inline-block;width:52px;height:62px}
+.rstack{position:relative;display:inline-block;width:62px;height:78px}
 .rstack svg{position:absolute;left:4px;top:5px}
 .rstack svg:nth-child(2){left:10px;top:1px;transform:rotate(8deg)}
 .mc.sm{width:28px;height:37px;border-radius:5px}
@@ -647,13 +647,12 @@ function cardSVG(rank, suit, w, h, kind){
         <rect x="37" y="32.5" width="27" height="2.6" fill="${GOLD}" stroke="${INK}" stroke-width=".5"/>
         <path d="M60 27 Q70 16 74 22 Q68 22 62 30" fill="${RED}" stroke="${INK}" stroke-width=".6"/>`;
     }
-    fig = `<defs><clipPath id="${id}"><rect x="17" y="17" width="66" height="53"/></clipPath></defs>
-      <rect x="17" y="17" width="66" height="106" rx="3" fill="#fffdf6" stroke="${col}" stroke-width="1.2"/>
-      <g clip-path="url(#${id})">${fig}</g>
-      <g transform="rotate(180 50 70)" clip-path="url(#${id})">${fig}</g>
-      <line x1="17" y1="70" x2="83" y2="70" stroke="${col}" stroke-width="1"/>
-      <text x="25" y="31" font-size="11" fill="${col}" text-anchor="middle">${suit}</text>
-      <text x="75" y="117" font-size="11" fill="${col}" text-anchor="middle" transform="rotate(180 75 113)">${suit}</text>`;
+    const big = `<g transform="translate(50 70) scale(1.17) translate(-50 -64)">${fig}</g>`;
+    fig = `<defs><clipPath id="${id}"><rect x="12" y="12" width="76" height="58"/></clipPath></defs>
+      <rect x="12" y="12" width="76" height="116" rx="3" fill="#fffdf6" stroke="${col}" stroke-width="1.4"/>
+      <g clip-path="url(#${id})">${big}</g>
+      <g transform="rotate(180 50 70)" clip-path="url(#${id})">${big}</g>
+      <line x1="12" y1="70" x2="88" y2="70" stroke="${col}" stroke-width="1.2"/>`;
   } else if (kind === "pip"){
     const pts = [[32,38],[68,38],[50,70],[32,102],[68,102]];
     fig = pts.map(([x,y], i) => `<text x="${x}" y="${y+9}" font-size="28" fill="${col}" text-anchor="middle" ${i > 2 ? `transform="rotate(180 ${x} ${y})"` : ""}>${suit}</text>`).join("");
@@ -667,21 +666,21 @@ function cardSVG(rank, suit, w, h, kind){
   }
   return `<svg width="${w}" height="${h}" viewBox="0 0 100 140" style="direction:ltr;font-family:Georgia,'Times New Roman',serif;font-weight:700">
     <rect x="1" y="1" width="98" height="138" rx="9" fill="#fffdf6" stroke="#cfc8b8" stroke-width="2"/>
-    <text x="10" y="21" font-size="19" fill="${col}" text-anchor="middle">${rank}</text>
-    <text x="10" y="35" font-size="14" fill="${col}" text-anchor="middle">${suit}</text>
-    <g transform="rotate(180 50 70)"><text x="10" y="21" font-size="19" fill="${col}" text-anchor="middle">${rank}</text>
-    <text x="10" y="35" font-size="14" fill="${col}" text-anchor="middle">${suit}</text></g>
-    ${fig}</svg>`;
+    ${fig}
+    <g><rect x="2" y="3" width="17" height="33" rx="3" fill="#fffdf6"/><text x="10.5" y="19" font-size="18" fill="${col}" text-anchor="middle">${rank}</text>
+    <text x="10.5" y="33" font-size="14" fill="${col}" text-anchor="middle">${suit}</text></g>
+    <g transform="rotate(180 50 70)"><rect x="2" y="3" width="17" height="33" rx="3" fill="#fffdf6"/><text x="10.5" y="19" font-size="18" fill="${col}" text-anchor="middle">${rank}</text>
+    <text x="10.5" y="33" font-size="14" fill="${col}" text-anchor="middle">${suit}</text></g></svg>`;
 }
-const CW = 46, CH = 64;
+const CW = 56, CH = 78;
 
 /* ===== تريكس ===== */
 const CONTRACTS = [
   { id:"king",   name:"الختيار", get icon(){ return `<span class="rc">${cardSVG("K","♥",CW,CH,"K")}</span>`; } },
-  { id:"queens", name:"البنات",  get icon(){ return `<span class="rfan">${["♠","♦","♥"].map(x => cardSVG("Q",x,36,50,"Q")).join("")}</span>`; } },
+  { id:"queens", name:"البنات",  get icon(){ return `<span class="rc">${cardSVG("Q","♠",CW,CH,"Q")}</span>`; } },
   { id:"dia",    name:"الديناري", get icon(){ return `<span class="rc">${cardSVG("5","♦",CW,CH,"pip")}</span>`; } },
-  { id:"lt",     name:"اللطوش",  get icon(){ return `<span class="rstack">${cardSVG("","",40,56,"back")}${cardSVG("","",40,56,"back")}</span>`; } },
-  { id:"trix",   name:"تريكس",   get icon(){ return `<span class="rfan">${["♣","♥","♠"].map(x => cardSVG("J",x,36,50,"J")).join("")}</span>`; } }
+  { id:"lt",     name:"اللطوش",  get icon(){ return `<span class="rstack">${cardSVG("","",50,70,"back")}${cardSVG("","",50,70,"back")}</span>`; } },
+  { id:"trix",   name:"تريكس",   get icon(){ return `<span class="rc">${cardSVG("J","♦",CW,CH,"J")}</span>`; } }
 ];
 const cName = id => (CONTRACTS.find(c => c.id === id) || {}).name || "";
 const TRIX_PTS = [200, 150, 100, 50];
