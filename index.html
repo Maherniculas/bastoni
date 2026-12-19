@@ -466,13 +466,13 @@ tr.ignored td{opacity:.4}
     بكل جولة بتختار مين طلب، وقديش طلب، وقديش أخد الطالب من لفات. لفات الخصم بتنحسب لحالها (13 ناقص لفات الطالب).
   </div>
   <div class="help" id="helpX">
-    <b>تريكس:</b> 4 توزيعات، كل لاعب إله توزيع فيه 5 لعبات بيختار ترتيبها، يعني 20 لعبة. بالآخر بيفوز صاحب أعلى نتيجة (بالشراكة: مجموع الشريكين).<br>
+    <b>تريكس:</b> 4 ممالك، كل لاعب إله مملكة فيها 5 لعبات بيختار ترتيبها، يعني 20 لعبة. بالآخر بيفوز صاحب أعلى نتيجة (بالشراكة: مجموع الشريكين).<br>
     <b>الختيار (شايب الكبة):</b> −75 للي أكله. مدبّل: −150 للي أكله و+75 للي دبّله.<br>
     <b>البنات:</b> −25 لكل بنت. مدبّلة: −50 للي أكلها و+25 للي دبّلها.<br>
     <b>الديناري:</b> −10 لكل ورقة ديناري.<br>
     <b>اللطوش:</b> −15 لكل أكلة.<br>
     <b>تريكس:</b> الأول +200، التاني +150، التالت +100، الرابع +50.<br><br>
-    <b>درزية:</b> ما في توزيعات بـ5 لعبات. بكل جولة اللي نتيجته الأقل بيسمّي اللعبة، وفيه يبيع التسمية للاعب تاني (إلا المتصدّر؛ وإذا تعادل كذا واحد بالأول، الممنوع هو اللي كان أول قبلهم) بسعر بيتفقوا عليه: البايع بياخد السعر والمشتري بينخصم منه وبيسمّي. كل لعبة إلها 4 مرات، يعني 20 لعبة بالمجموع.<br><br>
+    <b>درزية:</b> ما في ممالك. بكل جولة اللي نتيجته الأقل بيسمّي اللعبة، وفيه يبيع التسمية للاعب تاني (إلا المتصدّر؛ وإذا تعادل كذا واحد بالأول، الممنوع هو اللي كان أول قبلهم) بسعر بيتفقوا عليه: البايع بياخد السعر والمشتري بينخصم منه وبيسمّي. كل لعبة إلها 4 مرات، يعني 20 لعبة بالمجموع.<br><br>
     إذا حدا أكل الختيار أو البنت المدبّلة تبعه بإيده، بينخصم منه الضعف وما حدا بياخد شي.
   </div>
   <div class="help" id="helpF">
@@ -1002,7 +1002,7 @@ function renderInputsX(){
       ${I.buyer >= 0 ? `<div class="xlbl">بكم؟</div><div class="stepper" style="max-width:220px;margin:auto">
         <button class="pm" data-x="pr" data-s="+1">+</button><button class="val ${I.price ? "set" : ""}" data-x="pr" data-s="pad">${I.price || "—"}</button><button class="pm" data-x="pr" data-s="-1">−</button></div>` : ""}</div>`;
   } else
-  $("Xk").textContent = "🃏 توزيع " + pname(owner) + " · لعبة " + (idx % 5 + 1) + " من 5";
+  $("Xk").textContent = "👑 مملكة " + pname(owner) + " · لعبة " + (idx % 5 + 1) + " من 5";
   $("Xc").innerHTML = CONTRACTS.map(c => { const left = isLow() ? 4 - countUsed(c.id, editIdx !== null ? editIdx : -1) : null;
     return `<button data-x="c" data-v="${c.id}" class="${I.c === c.id ? "on" : ""} ${used.includes(c.id) ? "used" : ""}"><span class="mcw">${c.icon}${left !== null ? `<em class="cnt">${left}</em>` : ""}</span><span class="cn">${c.name}</span></button>`; }).join("");
   $("Xsale").innerHTML = saleHtml;
@@ -1049,7 +1049,7 @@ function validX(){
   const I = inputs, idx = editIdx !== null ? editIdx : state.rounds.length;
   if (idx >= 20) return "خلصت الـ20 لعبة. ابدأ لعبة جديدة";
   if (!I.c) return "اختار اللعبة";
-  if (usedInKingdom(idx, editIdx !== null ? editIdx : -1).includes(I.c)) return isLow() ? "هاللعبة خلصت مراتها الأربعة" : "هاللعبة انلعبت بهالتوزيع";
+  if (usedInKingdom(idx, editIdx !== null ? editIdx : -1).includes(I.c)) return isLow() ? "هاللعبة خلصت مراتها الأربعة" : "هاللعبة انلعبت بهالمملكة";
   if (isLow() && I.buyer >= 0 && !(Number(I.price) > 0)) return "اختار سعر التسمية";
   if (I.c === "king" && I.king.taker < 0) return "اختار مين أكل الختيار";
   if (I.c === "queens" && I.queens.some(q => q.taker < 0)) return "اختار مين أكل كل بنت";
@@ -1203,7 +1203,7 @@ function render(){
     $("roundPill").textContent = "لعبة " + Math.min(20, state.rounds.length + 1) + "/20";
   } else
   if (GAME === "trix" && !view.result && editIdx === null){
-    $("roundPill").textContent = "توزيع " + (Math.min(3, Math.floor(state.rounds.length / 5)) + 1) + " · " + Math.min(20, state.rounds.length + 1) + "/20";
+    $("roundPill").textContent = "مملكة " + (Math.min(3, Math.floor(state.rounds.length / 5)) + 1) + " · " + Math.min(20, state.rounds.length + 1) + "/20";
   } else
   $("roundPill").textContent = editIdx !== null ? "تعديل" : view.result ? "انتهت" : "الجولة " + (state.rounds.length+1) + (view.overtime ? (GAME === "t41" ? " · لـ" + view.target : " · إضافية") : "");
   const bn = $("banner");
@@ -1256,7 +1256,7 @@ function renderDealer(){
       if (nm !== null) $("deal"+teamOfSeat(nm)).innerHTML = `<span>🔻 ${esc(pname(nm))} بيسمّي</span>`;
       return; }
     const o = kOwner(state.rounds.length);
-    $("deal"+teamOfSeat(o)).innerHTML = `<span>🃏 توزيع ${esc(pname(o))}</span>`;
+    $("deal"+teamOfSeat(o)).innerHTML = `<span>👑 مملكة ${esc(pname(o))}</span>`;
     return;
   }
   if (!hasPlayers() || view.result) return;
@@ -1488,7 +1488,7 @@ function calculateRound(){
     chime(false);
     if (view.overtime && !wasOT) toast(GAME === "t41" ? "الفريقين وصلوا مع بعض: اللعبة صارت لـ " + view.target : "تعادل بالنقاط والباغز: جولة إضافية");
     else if (isLow()) toast(state.rounds.length < 20 ? "✓ هلأ بيسمّي " + lowSeats(state.rounds.length).map(pname).join(" أو ") : "تم ✓");
-    else if (GAME === "trix") toast(state.rounds.length % 5 === 0 && state.rounds.length < 20 ? "✓ خلص التوزيع · هلأ توزيع " + pname(kOwner(state.rounds.length)) : "تم تسجيل اللعبة ✓");
+    else if (GAME === "trix") toast(state.rounds.length % 5 === 0 && state.rounds.length < 20 ? "✓ خلصت المملكة · هلأ مملكة " + pname(kOwner(state.rounds.length)) : "تم تسجيل اللعبة ✓");
     else toast(hasPlayers() ? "✓ التوزيع هلأ على " + state.players[dealerSeat()] + " (" + nameOf(teamOfSeat(dealerSeat())) + ")" : "تم تسجيل الجولة ✓");
   }
 }
@@ -1541,7 +1541,7 @@ function showHistoryX(){
   const v = evaluate(state.rounds);
   let h = `<h3>سجل اللعبة</h3><table class="histx"><tr><th>#</th><th>اللعبة</th>${[0,1,2,3].map(i => `<th>${esc(pname(i))}</th>`).join("")}</tr>`;
   v.rows.forEach((row, i) => {
-    if (!isLow() && i % 5 === 0) h += `<tr><td colspan="6" style="color:var(--gold);text-align:center;font-size:12px;font-weight:800">🃏 توزيع ${esc(pname(row.r.owner))}</td></tr>`;
+    if (!isLow() && i % 5 === 0) h += `<tr><td colspan="6" style="color:var(--gold);text-align:center;font-size:12px;font-weight:800">👑 مملكة ${esc(pname(row.r.owner))}</td></tr>`;
     h += `<tr><td class="n">${i+1}<br><button class="hedit" data-i="${i}">✏️</button></td><td style="font-size:12px;font-weight:800">${cName(row.r.c)}${isLow() ? `<span class="tag">${esc(pname(row.r.owner))}${row.r.buyer >= 0 ? " · شرى بـ" + row.r.price : ""}</span>` : ""}</td>` +
       [0,1,2,3].map(k => { const d = row.d[k]; return `<td><span dir="ltr" class="${d>0?"pos":d<0?"neg":""}">${d ? (d>0?"+":"") + d : "·"}</span><span class="tag" dir="ltr">${row.p[k]}</span></td>`; }).join("") + `</tr>`;
   });
