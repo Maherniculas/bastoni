@@ -216,7 +216,7 @@ body:not(.g-trix) #entryX, body:not(.g-trix) #helpX{display:none}
 .colX{border-radius:18px;padding:10px 8px;background:var(--glass);border:1px solid var(--line);border-top:3px solid var(--gold)}
 .kbar{text-align:center;font-weight:900;font-size:15px;color:var(--gold);margin-bottom:8px}
 .cpick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
-.cpick button{position:relative;height:84px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);font-size:14px;font-weight:900;line-height:1.2;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.cpick button{position:relative;height:104px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);font-size:14px;font-weight:900;line-height:1.2;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .cpick button .cn{white-space:nowrap}
 .mcw{position:relative;display:inline-block}
 .cpick button .cnt{position:absolute;top:-7px;right:-11px;z-index:2;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#18302a;border:1px solid rgba(245,196,81,.6);
@@ -244,9 +244,17 @@ body:not(.g-trix) #entryX, body:not(.g-trix) #helpX{display:none}
 .qfan .mc:nth-child(1){transform:rotate(-22deg)}
 .qfan .mc:nth-child(2){transform:rotate(0deg)}
 .qfan .mc:nth-child(3){transform:rotate(22deg)}
+.rc svg,.rfan svg,.rstack svg{display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
+.rfan{position:relative;display:inline-block;width:58px;height:62px}
+.rfan svg{position:absolute;left:11px;top:6px;transform-origin:50% 100%}
+.rfan svg:nth-child(1){transform:rotate(-20deg)}
+.rfan svg:nth-child(3){transform:rotate(20deg)}
+.rstack{position:relative;display:inline-block;width:52px;height:62px}
+.rstack svg{position:absolute;left:4px;top:5px}
+.rstack svg:nth-child(2){left:10px;top:1px;transform:rotate(8deg)}
 .mc.sm{width:28px;height:37px;border-radius:5px}
 .mc.sm b{font-size:14px}.mc.sm i{font-size:13px}
-.qrow{display:grid;grid-template-columns:30px minmax(0,1fr) 62px;gap:5px;align-items:center;margin-top:6px}
+.qrow{display:grid;grid-template-columns:32px minmax(0,1fr) 62px;gap:5px;align-items:center;margin-top:6px}
 .qrow .suit{font-size:20px;text-align:center}
 .qrow .dbtn{height:38px;border-radius:11px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
 .qrow .dbtn.on{background:var(--warn);color:#2a1b00;border-color:transparent}
@@ -603,13 +611,77 @@ function evaluateF(rounds){
   return { t1:p[0]+p[2], t2:p[1]+p[3], p, b1:0, b2:0, overtime: target > 41, target, result, rows };
 }
 
+
+/* ===== رسم أوراق الشدّة ===== */
+let _cid = 0;
+function cardSVG(rank, suit, w, h, kind){
+  const red = suit === "♥" || suit === "♦", col = red ? "#d21f2e" : "#161616", id = "cc" + (++_cid);
+  const RED = "#c8232f", BLUE = "#1d4a9e", GOLD = "#f0b330", SKIN = "#f7dcb6", INK = "#1a1a1a";
+  const robeA = red ? RED : BLUE, robeB = red ? BLUE : RED;
+  let fig = "";
+  if (kind === "K" || kind === "Q" || kind === "J"){
+    const face = `<ellipse cx="50" cy="40" rx="8.5" ry="9.5" fill="${SKIN}" stroke="${INK}" stroke-width=".9"/>
+      <circle cx="46.8" cy="39" r="1" fill="${INK}"/><circle cx="53.2" cy="39" r="1" fill="${INK}"/>
+      <path d="M48 44.5 Q50 45.6 52 44.5" stroke="${INK}" stroke-width=".8" fill="none"/>`;
+    const robe = `<path d="M27 70 Q28 54 50 51 Q72 54 73 70 Z" fill="${robeA}" stroke="${INK}" stroke-width=".9"/>
+      <path d="M43 52 L50 70 L57 52" fill="${GOLD}" stroke="${INK}" stroke-width=".8"/>
+      <path d="M31 62 L40 56 M69 62 L60 56" stroke="${GOLD}" stroke-width="2.4"/>
+      <path d="M35 70 Q37 62 43 60 L43 70 Z M65 70 Q63 62 57 60 L57 70 Z" fill="${robeB}" opacity=".85"/>`;
+    if (kind === "K"){
+      fig = robe + `<line x1="68" y1="22" x2="71" y2="69" stroke="#6b6b6b" stroke-width="2.2"/><rect x="65" y="25" width="9" height="2.4" fill="${GOLD}" stroke="${INK}" stroke-width=".5"/>`
+        + face + `<path d="M41.5 43 Q50 60 58.5 43 Q55 48.5 50 48.5 Q45 48.5 41.5 43 Z" fill="#b8642a" stroke="${INK}" stroke-width=".7"/>
+        <path d="M45.5 46 Q50 44 54.5 46" stroke="#7a3d14" stroke-width="1.6" fill="none"/>
+        <path d="M39 31 L41 18 L45.5 26 L50 15 L54.5 26 L59 18 L61 31 Z" fill="${GOLD}" stroke="${INK}" stroke-width=".9"/>
+        <rect x="39" y="29" width="22" height="3.6" fill="${RED}" stroke="${INK}" stroke-width=".7"/>
+        <circle cx="50" cy="20" r="1.6" fill="${RED}"/>`;
+    } else if (kind === "Q"){
+      fig = `<path d="M39.5 34 Q36 52 41 57 L43 41 Z M60.5 34 Q64 52 59 57 L57 41 Z" fill="#e3a43c" stroke="${INK}" stroke-width=".7"/>` + robe
+        + `<line x1="66" y1="40" x2="66" y2="66" stroke="#2e7d32" stroke-width="1.6"/><circle cx="66" cy="38" r="3.6" fill="${RED}" stroke="${INK}" stroke-width=".6"/><circle cx="66" cy="38" r="1.3" fill="${GOLD}"/>`
+        + face + `<path d="M41.5 33 Q50 27 58.5 33 L58 36 Q50 31.5 42 36 Z" fill="#e3a43c" stroke="${INK}" stroke-width=".6"/>
+        <path d="M41 31 L43 21 L46.5 27 L50 20 L53.5 27 L57 21 L59 31 Z" fill="${GOLD}" stroke="${INK}" stroke-width=".9"/>
+        <circle cx="50" cy="23.5" r="1.5" fill="${BLUE}"/><circle cx="43" cy="22" r="1" fill="${RED}"/><circle cx="57" cy="22" r="1" fill="${RED}"/>`;
+    } else {
+      fig = robe + `<line x1="33" y1="24" x2="31" y2="69" stroke="#8a5a2b" stroke-width="1.8"/><path d="M33 24 Q27 20 30 15 Q34 19 33 24 Z" fill="#2e7d32" stroke="${INK}" stroke-width=".5"/>`
+        + face + `<path d="M41.5 38 Q40.5 46 43 49 L43 38 Z M58.5 38 Q59.5 46 57 49 L57 38 Z" fill="#7a4317"/>
+        <path d="M37 33 Q50 19 64 31 L64.5 34.5 L36.5 34.5 Z" fill="${robeB}" stroke="${INK}" stroke-width=".9"/>
+        <rect x="37" y="32.5" width="27" height="2.6" fill="${GOLD}" stroke="${INK}" stroke-width=".5"/>
+        <path d="M60 27 Q70 16 74 22 Q68 22 62 30" fill="${RED}" stroke="${INK}" stroke-width=".6"/>`;
+    }
+    fig = `<defs><clipPath id="${id}"><rect x="17" y="17" width="66" height="53"/></clipPath></defs>
+      <rect x="17" y="17" width="66" height="106" rx="3" fill="#fffdf6" stroke="${col}" stroke-width="1.2"/>
+      <g clip-path="url(#${id})">${fig}</g>
+      <g transform="rotate(180 50 70)" clip-path="url(#${id})">${fig}</g>
+      <line x1="17" y1="70" x2="83" y2="70" stroke="${col}" stroke-width="1"/>
+      <text x="25" y="31" font-size="11" fill="${col}" text-anchor="middle">${suit}</text>
+      <text x="75" y="117" font-size="11" fill="${col}" text-anchor="middle" transform="rotate(180 75 113)">${suit}</text>`;
+  } else if (kind === "pip"){
+    const pts = [[32,38],[68,38],[50,70],[32,102],[68,102]];
+    fig = pts.map(([x,y], i) => `<text x="${x}" y="${y+9}" font-size="28" fill="${col}" text-anchor="middle" ${i > 2 ? `transform="rotate(180 ${x} ${y})"` : ""}>${suit}</text>`).join("");
+  }
+  if (kind === "back"){
+    return `<svg width="${w}" height="${h}" viewBox="0 0 100 140" style="direction:ltr">
+      <rect x="1" y="1" width="98" height="138" rx="9" fill="#fff" stroke="#cfc8b8" stroke-width="2"/>
+      <defs><pattern id="${id}" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#b3202d"/><path d="M0 5 H10 M5 0 V10" stroke="#e46a73" stroke-width="1.6"/></pattern></defs>
+      <rect x="9" y="9" width="82" height="122" rx="5" fill="url(#${id})"/>
+      <rect x="9" y="9" width="82" height="122" rx="5" fill="none" stroke="#7d1219" stroke-width="2"/></svg>`;
+  }
+  return `<svg width="${w}" height="${h}" viewBox="0 0 100 140" style="direction:ltr;font-family:Georgia,'Times New Roman',serif;font-weight:700">
+    <rect x="1" y="1" width="98" height="138" rx="9" fill="#fffdf6" stroke="#cfc8b8" stroke-width="2"/>
+    <text x="10" y="21" font-size="19" fill="${col}" text-anchor="middle">${rank}</text>
+    <text x="10" y="35" font-size="14" fill="${col}" text-anchor="middle">${suit}</text>
+    <g transform="rotate(180 50 70)"><text x="10" y="21" font-size="19" fill="${col}" text-anchor="middle">${rank}</text>
+    <text x="10" y="35" font-size="14" fill="${col}" text-anchor="middle">${suit}</text></g>
+    ${fig}</svg>`;
+}
+const CW = 46, CH = 64;
+
 /* ===== تريكس ===== */
 const CONTRACTS = [
-  { id:"king",   name:"الختيار", icon:'<span class="mc red"><b>K</b><i>♥</i></span>' },
-  { id:"queens", name:"البنات",  icon:'<span class="qfan"><span class="mc"><b>Q</b><i>♠</i></span><span class="mc red"><b>Q</b><i>♦</i></span><span class="mc red"><b>Q</b><i>♥</i></span></span>' },
-  { id:"dia",    name:"الديناري", icon:'<span class="mc red big"><i>♦</i></span>' },
-  { id:"lt",     name:"اللطوش",  icon:'<span class="mc stack big"><i>♣</i></span>' },
-  { id:"trix",   name:"تريكس",   icon:'<span class="mc"><b>J</b><i>♠</i></span>' }
+  { id:"king",   name:"الختيار", get icon(){ return `<span class="rc">${cardSVG("K","♥",CW,CH,"K")}</span>`; } },
+  { id:"queens", name:"البنات",  get icon(){ return `<span class="rfan">${["♠","♦","♥"].map(x => cardSVG("Q",x,36,50,"Q")).join("")}</span>`; } },
+  { id:"dia",    name:"الديناري", get icon(){ return `<span class="rc">${cardSVG("5","♦",CW,CH,"pip")}</span>`; } },
+  { id:"lt",     name:"اللطوش",  get icon(){ return `<span class="rstack">${cardSVG("","",40,56,"back")}${cardSVG("","",40,56,"back")}</span>`; } },
+  { id:"trix",   name:"تريكس",   get icon(){ return `<span class="rfan">${["♣","♥","♠"].map(x => cardSVG("J",x,36,50,"J")).join("")}</span>`; } }
 ];
 const cName = id => (CONTRACTS.find(c => c.id === id) || {}).name || "";
 const TRIX_PTS = [200, 150, 100, 50];
@@ -943,7 +1015,7 @@ function renderInputsX(){
   } else if (I.c === "queens"){
     h = `<div class="xlbl">مين أكل كل بنت؟ · زر الدبل بيتبدّل بين اللاعبين</div>` + ["♠","♥","♦","♣"].map((suit, q) => {
       const Q = I.queens[q];
-      return `<div class="qrow"><div class="suit"><span class="mc sm ${q===1||q===2?"red":""}"><b>Q</b><i>${suit}</i></span></div>
+      return `<div class="qrow"><div class="suit">${cardSVG("Q",suit,30,42,"Q")}</div>
         <div class="pbtns">${[0,1,2,3].map(i => `<button class="${Q.taker === i ? "on" : ""}" data-x="qt" data-q="${q}" data-v="${i}">${esc(pname(i))}</button>`).join("")}</div>
         <button class="dbtn ${Q.dbl >= 0 ? "on" : ""}" data-x="qd" data-q="${q}">${Q.dbl >= 0 ? "دبل " + esc(pname(Q.dbl)) : "بدون دبل"}</button></div>`; }).join("");
   } else if (I.c === "dia"){
@@ -1625,7 +1697,7 @@ blankInputs();
 render();
 if (!state.started) openModal("startModal");
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
-window.__bastoni = { inputs: () => inputs, state: () => state, view: () => view };
+window.__bastoni = { cardSVG, inputs: () => inputs, state: () => state, view: () => view };
 })();
 </script>
 </body>
