@@ -238,7 +238,9 @@ body:not(.g-trix) #entryX, body:not(.g-trix) #helpX{display:none}
 .pbtns button{height:38px;border-radius:11px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}
 .pbtns button.on{background:var(--gold);color:#2a1b00;border-color:transparent}
 .pbtns button.dbl.on{background:var(--warn)}
-.qrow{display:grid;grid-template-columns:26px minmax(0,1fr) 62px;gap:5px;align-items:center;margin-top:6px}
+.mc.sm{width:28px;height:37px;border-radius:5px}
+.mc.sm b{font-size:14px}.mc.sm i{font-size:13px}
+.qrow{display:grid;grid-template-columns:30px minmax(0,1fr) 62px;gap:5px;align-items:center;margin-top:6px}
 .qrow .suit{font-size:20px;text-align:center}
 .qrow .dbtn{height:38px;border-radius:11px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
 .qrow .dbtn.on{background:var(--warn);color:#2a1b00;border-color:transparent}
@@ -935,7 +937,7 @@ function renderInputsX(){
   } else if (I.c === "queens"){
     h = `<div class="xlbl">مين أكل كل بنت؟ · زر الدبل بيتبدّل بين اللاعبين</div>` + ["♠","♥","♦","♣"].map((suit, q) => {
       const Q = I.queens[q];
-      return `<div class="qrow"><div class="suit" style="color:${q===1||q===2?"#ff7a90":"#fff"}">${suit}</div>
+      return `<div class="qrow"><div class="suit"><span class="mc sm ${q===1||q===2?"red":""}"><b>Q</b><i>${suit}</i></span></div>
         <div class="pbtns">${[0,1,2,3].map(i => `<button class="${Q.taker === i ? "on" : ""}" data-x="qt" data-q="${q}" data-v="${i}">${esc(pname(i))}</button>`).join("")}</div>
         <button class="dbtn ${Q.dbl >= 0 ? "on" : ""}" data-x="qd" data-q="${q}">${Q.dbl >= 0 ? "دبل " + esc(pname(Q.dbl)) : "بدون دبل"}</button></div>`; }).join("");
   } else if (I.c === "dia"){
