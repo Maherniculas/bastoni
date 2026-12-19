@@ -472,7 +472,7 @@ tr.ignored td{opacity:.4}
     <b>الديناري:</b> −10 لكل ورقة ديناري.<br>
     <b>اللطوش:</b> −15 لكل أكلة.<br>
     <b>تريكس:</b> الأول +200، التاني +150، التالت +100، الرابع +50.<br><br>
-    <b>درزية:</b> ما في توزيعات بـ5 لعبات، التوزيع بيلف كل جولة. بكل جولة اللي نتيجته الأقل بيسمّي اللعبة، وفيه يبيع التسمية للاعب تاني (إلا المتصدّر؛ وإذا تعادل كذا واحد بالأول، الممنوع هو اللي كان أول قبلهم) بسعر بيتفقوا عليه: البايع بياخد السعر والمشتري بينخصم منه وبيسمّي. كل لعبة إلها 4 مرات، يعني 20 لعبة بالمجموع.<br><br>
+    <b>درزية:</b> ما في توزيعات بـ5 لعبات. بكل جولة اللي نتيجته الأقل بيسمّي اللعبة، وفيه يبيع التسمية للاعب تاني (إلا المتصدّر؛ وإذا تعادل كذا واحد بالأول، الممنوع هو اللي كان أول قبلهم) بسعر بيتفقوا عليه: البايع بياخد السعر والمشتري بينخصم منه وبيسمّي. كل لعبة إلها 4 مرات، يعني 20 لعبة بالمجموع.<br><br>
     إذا حدا أكل الختيار أو البنت المدبّلة تبعه بإيده، بينخصم منه الضعف وما حدا بياخد شي.
   </div>
   <div class="help" id="helpF">
@@ -995,7 +995,7 @@ function renderInputsX(){
     const top = topSeats(idx);
     if (I.buyer === nm || top.includes(I.buyer)) I.buyer = -1;
     const namerBtns = low.length > 1 ? `<div class="pbtns" style="margin-top:6px">${[0,1,2,3].map(i => `<button class="${i === nm ? "on" : ""}" data-x="nm" data-v="${i}" ${low.includes(i) ? "" : "disabled style=\"opacity:.25\""}>${esc(pname(i))}</button>`).join("")}</div>` : "";
-    $("Xk").innerHTML = `<div style="font-size:13px;color:var(--muted);margin-bottom:2px">🃏 توزيع ${esc(pname(dealerSeat()))}</div>🔻 بيسمّي: ${esc(pname(I.buyer >= 0 ? I.buyer : nm))}` + (I.buyer >= 0 ? ` <span style="font-size:12px;color:var(--muted)">(اشترى من ${esc(pname(nm))})</span>` : ` <span style="font-size:12px;color:var(--muted)">(أقل نتيجة)</span>`) + ` · لعبة ${idx+1} من 20` + namerBtns;
+    $("Xk").innerHTML = `🔻 بيسمّي: ${esc(pname(I.buyer >= 0 ? I.buyer : nm))}` + (I.buyer >= 0 ? ` <span style="font-size:12px;color:var(--muted)">(اشترى من ${esc(pname(nm))})</span>` : ` <span style="font-size:12px;color:var(--muted)">(أقل نتيجة)</span>`) + ` · لعبة ${idx+1} من 20` + namerBtns;
     saleHtml = `<div class="sale"><div class="xlbl">💰 بيع التسمية (اختياري) · مين اشترى؟</div>
       <div class="pbtns">${[0,1,2,3].map(i => { const no = i === nm || top.includes(i);
         return `<button class="${I.buyer === i ? "on" : ""}" data-x="by" data-v="${i}" ${no ? "disabled style=\"opacity:.25\"" : ""}>${esc(pname(i))}</button>`; }).join("")}</div>
@@ -1253,9 +1253,7 @@ function renderDealer(){
   if (GAME === "trix"){
     if (view.result || state.rounds.length >= 20) return;
     if (isLow()){ const nm = lowSeats(state.rounds.length).length === 1 ? lowSeats(state.rounds.length)[0] : null;
-      const dl = dealerSeat();
-      $("deal"+teamOfSeat(dl)).innerHTML = `<span>🃏 توزيع ${esc(pname(dl))}</span>`;
-      if (nm !== null){ const el = $("deal"+teamOfSeat(nm)); el.innerHTML += `<span style="margin-inline-start:4px">🔻 ${esc(pname(nm))} بيسمّي</span>`; }
+      if (nm !== null) $("deal"+teamOfSeat(nm)).innerHTML = `<span>🔻 ${esc(pname(nm))} بيسمّي</span>`;
       return; }
     const o = kOwner(state.rounds.length);
     $("deal"+teamOfSeat(o)).innerHTML = `<span>🃏 توزيع ${esc(pname(o))}</span>`;
