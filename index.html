@@ -526,7 +526,7 @@ let inputs, autoFilled, view, editIdx = null;
 
 function blankInputs(){
   if (GAME === "t61"){ inputs = { bidder:0, bid:"", tricks:"" }; autoFilled = { 1:false, 2:false }; return; }
-  if (GAME === "t41"){ inputs = { bids:["","","",""], made:["","","",""], tricks:["","","",""], auto:-1 }; autoFilled = { 1:false, 2:false }; return; }
+  if (GAME === "t41"){ inputs = { bids:["2","2","2","2"], made:["","","",""], tricks:["","","",""], auto:-1 }; autoFilled = { 1:false, 2:false }; return; }
   if (GAME === "trix"){ inputs = { namer:-1, buyer:-1, price:"", c:"", king:{ taker:-1, dbl:-1 }, queens:[0,1,2,3].map(() => ({ taker:-1, dbl:-1 })), dia:["","","",""], lt:["","","",""], auto:-1, order:[] }; autoFilled = { 1:false, 2:false }; return; }
   const b = () => ({ bid:"", tricks:"", nil:"none", nilS:"", ex:"none", exS:"" });
   inputs = { 1:b(), 2:b() }; autoFilled = { 1:false, 2:false };
